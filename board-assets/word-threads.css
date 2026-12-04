@@ -1,0 +1,56 @@
+.word-thread-plate {
+  position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  pointer-events:none;text-anchor:middle;
+}
+.word-thread-plate text {font-synthesis:style;fill:#242327;}
+.word-thread-plate .thread-words {font:14px Georgia,serif;letter-spacing:.08px;}
+.word-thread-plate .thread-voice .thread-words {font-style:italic;font-weight:700;fill:#19377c;}
+.word-thread-plate .thread-document {
+  font:9.3px monospace;letter-spacing:.22px;fill:#413d3a;
+}
+.canvas[data-thread-depth=distant] .word-thread-plate {display:none;}
+.canvas:not([data-thread-depth=distant]) #threads path[data-word-ink] {
+  stroke-dasharray:var(--word-gaps);stroke-width:1.4px;filter:none;
+}
+.word-source-tab {
+  position:absolute;z-index:4;display:block;padding:4px 7px 5px;
+  max-width:180px;color:#15377d;background:#faf2da;border:1px solid #334c7f;
+  border-top:0;border-radius:0;font:italic 700 12px/1.12 Georgia,serif;
+  text-decoration:none;transform:rotate(-1.5deg);transform-origin:25% top;
+  box-shadow:1.5px 2px 0 #243d7645;white-space:nowrap;
+}
+.word-source-tab:hover,.word-source-tab:focus-visible {background:#fff7de;text-decoration:underline;}
+.canvas[data-thread-depth=distant] .word-source-tab {visibility:hidden;}
+.canvas.following-thread .word-source-tab:not(.active-slip) {visibility:hidden;}
+.thread-sources {
+  margin:.8rem 0 1rem;padding:7px 0 9px 13px;border-left:3px solid #25418a;
+  background:linear-gradient(90deg,#ba553408,transparent);
+}
+.thread-sources h3 {margin:0 0 4px;font:600 .88rem/1.35 var(--serif);}
+.thread-sources a {display:block;width:fit-content;color:#1d3d80;font:italic 15px/1.45 var(--serif);}
+.thread-sources a+a {margin-top:3px;}
+.word-age-quote {
+  margin:8px 12px 6px 0;max-width:31ch;
+  color:#30272b;font:italic 18px/1.52 var(--serif);
+}
+.word-age-quote a[data-memory] {
+  display:inline-block;width:auto;min-width:1.45em;margin:0 .05em;
+  text-align:center;color:#a43223;font:700 1em/1.4 var(--serif);
+  text-decoration:underline dotted;text-underline-offset:.19em;
+}
+.word-age-quote a[data-memory="angren"] {color:#274580;}
+.word-age-quote a:is(:hover,:focus-visible) {background:#fff2cc;text-decoration-style:solid;}
+.word-age-quote cite {display:block;color:#5c504b;font:600 12px/1.4 var(--sans);}
+.related-list .relation-with-source {display:flex;align-items:center;border-bottom:1px solid #dcd4c1;gap:8px;}
+.related-list .relation-with-source button {flex:1;width:auto;border:0;}
+.related-list .relation-source {flex:none;font:12px/1.4 var(--sans);color:#194080;}
+/* Empty space between pins belongs to the writing beneath them. */
+.canvas .cards {pointer-events:none;}
+.canvas .cards > * {pointer-events:auto;}
+.word-thread-plate a {pointer-events:bounding-box;cursor:pointer;}
+.word-thread-plate a:focus-visible {outline:2px solid #203d8a;outline-offset:3px;}
+.word-thread-plate a:hover .thread-words,.word-thread-plate a:focus-visible .thread-words {fill:#a52c24;text-decoration:underline;}
+.word-thread-plate text {
+  paint-order:stroke fill;stroke:#f0e7d3;stroke-width:2.7px;stroke-linejoin:round;
+}
+.word-thread-plate .thread-document {stroke-width:2px;}

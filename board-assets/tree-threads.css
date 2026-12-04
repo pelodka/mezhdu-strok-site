@@ -1,0 +1,198 @@
+/* The shapes distinguish kinship in monochrome; the current step is overprinted in red. */
+#canvas {
+  --thread-parent:var(--print-black);
+  --thread-marriage:var(--print-blue);
+  --thread-relative:#514552;
+  --thread-note:#42548c;
+  --thread-lit:#9b3527;
+  --thread-route:var(--print-blue);
+  --thread-step:var(--print-red);
+  --thread-question:#82451d;
+}
+#canvas #threads > path, #canvas #threads .marriage-rules path {
+  stroke-linecap:butt;stroke-linejoin:round;filter:none;
+}
+#canvas #threads .kin-parent {stroke:var(--thread-parent);stroke-width:2.15;opacity:.88;}
+#canvas #threads .kin-bus {stroke-width:1.65;}
+#canvas:not(.overview-scale) #threads .to-child-card {marker-end:url(#thread-child-cut);}
+#canvas:not(.overview-scale) #threads .question-thread {marker-end:url(#thread-question-cut);}
+#canvas #threads marker .arrow-cut {fill:context-stroke;stroke:none;filter:none;}
+#canvas #threads marker .open-cut {fill:var(--print-paper);stroke:context-stroke;stroke-width:2;filter:none;}
+#canvas #threads .kin-spouse {stroke:var(--thread-marriage);stroke-width:2.35;opacity:1;}
+#canvas #threads .kin-secondary {
+  stroke:var(--thread-relative);stroke-width:2.1;stroke-dasharray:8 3 1.8 3;
+}
+#canvas #threads .clue-thread {
+  stroke:var(--thread-note);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.35 5;opacity:.85;
+}
+#canvas #threads .highlighted-thread {stroke:var(--thread-lit);stroke-width:3.4;opacity:1;}
+#canvas #threads .clue-thread.highlighted-thread {stroke:var(--thread-note);stroke-width:3;}
+#canvas #threads path.question-thread {
+  stroke:var(--thread-question);stroke-dasharray:6 5;stroke-linecap:butt;
+}
+#canvas:not([data-thread-depth=distant]) #threads path[data-word-ink] {
+  stroke-dasharray:var(--word-gaps);stroke-width:1.7;
+}
+#canvas:not([data-thread-depth=distant]) #threads .highlighted-thread[data-word-ink] {stroke-width:2.7;}
+
+#canvas #threads .marriage-rules {stroke:var(--thread-marriage);stroke-width:1.4;pointer-events:none;}
+#canvas #threads .marriage-rules path {
+  fill:none;stroke:inherit;stroke-width:inherit;stroke-dasharray:var(--marriage-gaps,none);opacity:1;
+}
+#canvas:not(.overview-scale) #threads .kin-spouse:has(+ .marriage-rules) {stroke-opacity:0;}
+#canvas #threads .kin-spouse.highlighted-thread + .marriage-rules {stroke:var(--thread-lit);stroke-width:2;}
+
+#canvas.following-thread #threads > path:not(.on-trail),
+#canvas.following-thread #threads .kin-spouse:not(.on-trail) + .marriage-rules {opacity:.24;}
+#canvas.following-thread #threads .on-trail {opacity:.98;stroke:var(--thread-route);stroke-width:3.35;}
+#canvas.following-thread #threads .trail-step {opacity:1;stroke:var(--thread-step);stroke-width:5.1;}
+#canvas.following-thread #threads .kin-secondary.on-trail {stroke-dasharray:9 3 2 3;}
+#canvas.following-thread #threads .kin-spouse.on-trail + .marriage-rules {stroke:var(--thread-route);stroke-width:2;}
+#canvas.following-thread #threads .kin-spouse.trail-step + .marriage-rules {stroke:var(--thread-step);stroke-width:2.35;}
+#canvas.following-thread #threads .on-trail[data-word-ink] {stroke-dasharray:var(--word-gaps);}
+#canvas.following-thread #threads path.on-trail[data-silk] {opacity:1;}
+/* The original JS route walker supplies a normalized shape and travel direction. */
+#canvas #thread-tips .running-fibre {display:none;}
+@media (prefers-reduced-motion:no-preference) {
+  #canvas.following-thread #thread-tips .running-fibre {
+    display:block;stroke:var(--thread-step);stroke-width:7;stroke-linecap:butt;
+    stroke-dasharray:.085 .915;filter:drop-shadow(1px 2px var(--print-paper)) drop-shadow(1px 1px var(--print-black));
+    animation:tree-ink-pass 740ms cubic-bezier(.2,.65,.35,1) both;
+  }
+  @keyframes tree-ink-pass {
+    0% {stroke-dashoffset:.085;opacity:0;}
+    12%,80% {opacity:1;}
+    100% {stroke-dashoffset:-1;opacity:0;}
+  }
+}
+#relief-air {display:none;}
+#canvas.overview-scale {
+  /* The board scales its HTML canvas ancestor. Cancel that transform here so
+     the overview is still drawn with real screen-pixel weights. */
+  --thread-pixel:calc(1px / max(.001,var(--tree-scale,.12)));
+  --thread-parent:#e5d4ae;--thread-marriage:#afc2ff;--thread-relative:#e4bcc6;
+  --thread-note:#b9c9f3;--thread-lit:#ffb18a;--thread-route:#b6c6ff;--thread-step:#ff9b78;
+  --thread-question:#f4c278;
+}
+#canvas.overview-scale #threads > path.family-thread, #canvas.overview-scale #threads > .clue-thread {
+  vector-effect:none;stroke-width:calc(1.08 * var(--thread-pixel));opacity:.9;
+}
+#canvas.overview-scale #threads .marriage-rules {display:none;}
+#canvas.overview-scale #threads .marriage-rules.overview-pair {
+  display:inline;stroke-width:var(--thread-pixel);
+}
+#canvas.overview-scale #threads .kin-spouse:has(+ .overview-pair) {stroke-opacity:0;}
+#canvas.overview-scale #threads .marriage-rules.overview-pair path {vector-effect:none;}
+#canvas.overview-scale #threads .kin-spouse.trail-step + .overview-pair {stroke-width:calc(1.35 * var(--thread-pixel));}
+#canvas.overview-scale #threads > path.kin-spouse {stroke-width:calc(1.65 * var(--thread-pixel));}
+#canvas.overview-scale #threads > path.kin-secondary {stroke-dasharray:calc(3 * var(--thread-pixel)) calc(2 * var(--thread-pixel));}
+#canvas.overview-scale #threads > path.clue-thread {stroke-dasharray:calc(.4 * var(--thread-pixel)) calc(3 * var(--thread-pixel));stroke-linecap:round;}
+#canvas.overview-scale #threads > path.question-thread {stroke-dasharray:calc(4 * var(--thread-pixel)) calc(3 * var(--thread-pixel));stroke-linecap:butt;}
+#canvas.overview-scale #threads > path.highlighted-thread {stroke-width:calc(1.8 * var(--thread-pixel));opacity:1;}
+#canvas.overview-scale.following-thread #threads > path.on-trail {stroke-width:calc(1.9 * var(--thread-pixel));}
+#canvas.overview-scale.following-thread #threads > path.trail-step {stroke-width:calc(2.3 * var(--thread-pixel));}
+
+/* Read an individual strand before opening a name. The usual line grammar
+   (paired rules, broken lines, dots) survives the second impression. */
+#canvas[data-thread-proof]:not(.following-thread) #threads > path:not([data-thread-proof]),
+#canvas[data-thread-proof]:not(.following-thread) #threads > .kin-spouse:not([data-thread-proof]) + .marriage-rules {opacity:.33;}
+#canvas:not(.overview-scale,.following-thread) #threads > path[data-thread-proof] {
+  stroke:var(--thread-proof-ink,var(--print-blue));stroke-width:3.85;opacity:1;visibility:visible;
+}
+#canvas:not(.overview-scale,.following-thread) #threads > .clue-thread[data-thread-proof] {stroke-width:3.1;}
+#canvas:not(.overview-scale,.following-thread) #threads > .kin-spouse[data-thread-proof] + .marriage-rules {stroke:var(--thread-proof-ink,var(--print-blue));stroke-width:2.1;}
+#canvas:not(.overview-scale,.following-thread) .card[data-thread-proof] > .pin::after {
+  content:"";position:absolute;inset:-5px;
+  border:2px solid var(--thread-proof-ink,var(--print-blue));box-shadow:0 0 0 2px var(--print-paper);
+  pointer-events:none;transform:rotate(45deg);
+}
+#canvas:not(.overview-scale,.following-thread) .card[data-thread-proof="origin"] > .pin::after {border-width:3px;}
+#canvas.overview-scale:not(.following-thread) #threads > path[data-thread-proof] {stroke:#fff4cd;stroke-width:calc(2 * var(--thread-pixel));opacity:1;}
+#canvas.overview-scale:not(.following-thread) #threads > .kin-secondary[data-thread-proof] {visibility:visible;}
+#canvas.overview-scale:not(.following-thread) #threads > .kin-spouse[data-thread-proof] + .overview-pair {stroke:#fff4cd;stroke-width:calc(1.35 * var(--thread-pixel));}
+#canvas.overview-scale:not(.following-thread) .card[data-thread-proof] {outline:calc(1.3 * var(--thread-pixel)) solid #fff4cd;outline-offset:var(--thread-pixel);}
+@media (prefers-reduced-motion:no-preference) {
+  #canvas:not(.overview-scale,.following-thread) .card[data-thread-proof] > .pin::after {animation:pin-impression .17s ease-out both;}
+  @keyframes pin-impression {from {scale:1.55;opacity:.35} to {scale:1;opacity:1}}
+}
+#canvas #threads .thread-pull {display:none;pointer-events:none;}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  #canvas:not(.overview-scale,.following-thread) #threads .thread-pull {display:inline;}
+  #canvas #threads .thread-pull path {
+    fill:none;stroke:var(--thread-proof-ink,var(--print-blue));stroke-width:7;stroke-linecap:butt;
+    stroke-dasharray:.13 .065 .045 .76;filter:none;
+    animation:thread-pull-from-pin .48s cubic-bezier(.15,.55,.3,1) both;
+  }
+  @keyframes thread-pull-from-pin {
+    0% {stroke-dashoffset:.24;opacity:0;}
+    15% {opacity:.96;}
+    67% {opacity:.9;}
+    100% {stroke-dashoffset:-1;opacity:0;}
+  }
+}
+@media (forced-colors:active) {
+  #canvas:not(.following-thread) #threads > path[data-thread-proof],
+  #canvas:not(.following-thread) #threads > .kin-spouse[data-thread-proof] + .marriage-rules {stroke:Highlight;}
+  #canvas:not(.following-thread) .card[data-thread-proof] > .pin::after {border-color:Highlight;}
+}
+
+#canvas .word-thread-plate text {
+  fill:var(--print-black);stroke:#f9ebce;stroke-width:3px;paint-order:stroke fill;
+}
+#canvas .word-thread-plate .thread-voice .thread-words {fill:var(--print-blue);}
+#canvas .word-thread-plate .thread-active .thread-words {fill:var(--thread-step);font-weight:bold;}
+#canvas .word-thread-plate .thread-document {fill:#493a3f;stroke-width:2px;}
+#canvas .word-thread-plate a:is(:hover,:focus-visible) .thread-words {
+  fill:#9d291b;text-decoration:underline;text-decoration-thickness:1.3px;
+}
+#canvas .word-thread-plate a:focus-visible, #canvas .word-source-tab:focus-visible {
+  outline:2px solid var(--print-blue);outline-offset:3px;
+}
+#canvas .family-knot:focus-visible {
+  outline:3px solid var(--print-paper);outline-offset:2px;
+  box-shadow:0 0 0 7px var(--print-blue);
+}
+
+.tree-line-key {position:relative;flex:none;z-index:10;color:inherit;}
+.tree-line-key summary {
+  display:flex;align-items:center;gap:.65em;min-height:22px;cursor:pointer;list-style:none;
+  font:700 11px/1.15 var(--sans);
+}
+.tree-line-key summary::-webkit-details-marker {display:none;}
+.tree-line-key summary::before {
+  content:"";width:22px;height:9px;flex:none;
+  background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) 0 5px/100% 1px no-repeat,
+             linear-gradient(currentColor,currentColor) 0 8px/100% 1px no-repeat;
+}
+.tree-line-key summary::after {content:"";border:4px solid transparent;border-bottom-color:currentColor;transform:translateY(-2px);}
+.tree-line-key[open] summary::after {transform:rotate(180deg) translateY(-2px);}
+.tree-line-key summary:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+.tree-line-key ul {
+  position:absolute;bottom:100%;left:0;list-style:none;margin:0 0 6px;padding:9px 13px;
+  width:max-content;max-width:calc(100vw - 20px);background:var(--grain),var(--print-paper);color:var(--print-black);
+  border:2px solid currentColor;border-top-width:5px;box-shadow:3px 3px 0 var(--print-black);
+}
+.tree-line-key li {
+  display:flex;align-items:center;gap:12px;padding:6px 0;
+  font:600 12px/1.3 var(--sans);
+}
+.tree-line-key li + li {border-top:1px solid #201d2128;}
+.line-sample {display:block;position:relative;width:38px;flex:none;height:0;border-top:2px solid currentColor;}
+.line-sample.parent::after {
+  content:"";position:absolute;right:0;top:-7px;width:13px;height:12px;background:currentColor;
+  clip-path:polygon(0 0,100% 50%,0 100%,28% 50%);
+}
+.line-sample.marriage {color:var(--print-blue);height:5px;border-block:1.5px solid currentColor;}
+.line-sample.relative {
+  border:0;height:2px;color:#514552;background:repeating-linear-gradient(90deg,currentColor 0 8px,transparent 8px 11px,currentColor 11px 13px,transparent 13px 16px);
+}
+.line-sample.clue {color:#42548c;border-top-style:dotted;border-top-width:3px;}
+.line-sample.question {
+  height:2px;color:#82451d;border:0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 11px);
+}
+.line-sample.question::after {
+  content:"";position:absolute;right:0;top:-3px;width:8px;height:8px;background:var(--print-paper);
+  border:1.6px solid currentColor;transform:rotate(45deg);
+}
+.line-sample.step {color:var(--print-red);border-top-width:4px;}

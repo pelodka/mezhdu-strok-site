@@ -1,0 +1,19 @@
+.forge-print {margin:1em 0; padding-bottom:.5em; border-block:2px solid #31252a; color:#261e26}
+.forge-print summary {cursor:pointer; padding:.75em .25em; font:800 1.08em/1.2 var(--sans)}
+.forge-print figure {margin:0}
+.forge-print .forge-tap {display:block; width:100%; padding:0; position:relative; border:2px solid #211d24; background:#29252c; border-radius:0; box-shadow:none; color:#fff4d7; cursor:pointer; touch-action:manipulation}
+.forge-tap:focus-visible {outline:3px solid #ad3826; outline-offset:2px; z-index:1}
+.forge-print .forge-plate {display:block; width:100%; height:auto}
+.forge-prompt {position:absolute; bottom:.4em; right:.45em; padding:.32em .58em; background:#29232b; color:#ffedcc; border:1px solid #ffce8c; font:700 .85rem/1.1 var(--sans); transform:rotate(-2deg); pointer-events:none}
+.forge-tap:is(:hover,:focus-visible) .forge-prompt {color:#241d22; background:#ffd077}
+.forge-print .forge-plate {background:#29273a}
+.forge-mini .forge-interior {display:none}
+.forge-mini .forge-base {opacity:.88}
+.forge-print figcaption {margin:0; padding:.72em .78em; background:#ffe0aa; line-height:1.45}
+.forge-tools {padding:.6em .1em .1em}
+.forge-tools a {color:#562532; text-decoration:underline; font:650 .86em var(--sans)}
+.canvas .forge-hit {pointer-events:all; cursor:pointer; outline:none}
+.canvas .forge-hit:focus-visible rect {stroke:var(--branch-ink); stroke-width:2; stroke-dasharray:5 3}
+.canvas .branch-woodcut:has(.forge-hit:is(:hover,:focus-visible)),
+.canvas:not(.overview-scale,.following-thread) .branch-woodcut.forge-lit {opacity:1}
+.canvas:is(.overview-scale,.following-thread) .forge-hit {display:none}

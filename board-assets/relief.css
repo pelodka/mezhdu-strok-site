@@ -1,0 +1,17 @@
+/* A straight-on drawing surface; the relief belongs to the paper and the thread. */
+.board-frame {overflow:hidden;isolation:isolate;}
+#relief-plane {position:relative;width:100%;height:100%;z-index:1;}
+#relief-air {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;}
+.canvas:not(.overview-scale) #threads path[data-silk] {opacity:0;}
+.canvas:not(.overview-scale) .card {
+  box-shadow:inset 0 -1px #bb997352,1px 2px 0 #a9956e,2px 3px 0 #5d5943,3px 6px 4px #0b1b1987,6px 13px 11px -4px #0615119e;
+}
+.canvas .card.family-member:is([data-id="P-0001"],[data-id="P-0002"]) {
+  box-shadow:inset 0 0 0 4px #f9ebc8,inset 0 0 0 5px #ad8854,1px 2px 0 #b09871,2px 4px 0 #78664a,5px 9px 5px #10251e94,9px 18px 12px -6px #071814bb;
+}
+.card .pin {background:radial-gradient(circle at 25% 17%,#fff4cd 0 7%,#e48a60 19%,#a04130 43%,#6a2e25 72%,#5f3e31 88%);box-shadow:1px 2px 0 #563c2c,3px 5px 2px #3b281772;}
+.family-member .portrait-thumb {box-shadow:inset 0 0 0 1px #d9c6a0,1px 2px 0 #b29973,3px 4px 2px #5a4b3169,5px 8px 5px #513c2b38!important;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .person-card .portrait-thumb {transition:rotate .25s,translate .25s;}
+  .person-card:hover .portrait-thumb {rotate:-2deg;translate:0 -3px;}
+}

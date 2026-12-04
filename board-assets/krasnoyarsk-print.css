@@ -1,0 +1,44 @@
+.krasnoyarsk-print { margin: 1rem 0 1.15rem; color: #241e25; }
+.krasnoyarsk-print .kp-press {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  color: #ffebbc;
+  border: 2px solid #242026;
+  border-radius: 0;
+  background: #242026;
+  box-shadow: 3px 3px 0 #ad3428;
+}
+.krasnoyarsk-print .kp-press:focus-visible { outline: 3px solid #263a80; outline-offset: 4px; }
+.krasnoyarsk-print .kp-scene { display: block; width: 100%; height: auto; }
+.kp-scene .kp-flywheel { transform-box: fill-box; transform-origin: center; transform: rotate(-16deg); }
+.kp-scene .kp-impression { opacity: 0; }
+.kp-scene .kp-sheet-motion { transform: translateY(-41px); }
+.krasnoyarsk-print.kp-printed .kp-impression { opacity: 1; }
+.krasnoyarsk-print.kp-printed .kp-sheet-motion { transform: translateY(0); }
+.krasnoyarsk-print .kp-command {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding: .42em .65em;
+  border-top: 1px solid #ffdb9b;
+  color: inherit;
+  font: 740 .87rem/1.22 var(--sans, Arial, sans-serif);
+}
+.kp-rotor { color: #ff9269; font-size: 1.25em; line-height: 1; }
+.krasnoyarsk-print .kp-caption {
+  margin: .6rem 0 0;
+  font: .94rem/1.4 var(--serif, Georgia, serif);
+  color: #32272a;
+}
+.kp-caption > span { display: block; }
+.kp-reading:not(:empty) { margin-top: .32em; }
+.kp-caption .kp-sources { margin-top: .42em; font: 650 .79rem/1.4 var(--sans, Arial, sans-serif); }
+.kp-sources a { color: #7b2b20; text-underline-offset: 2px; }
+@media (hover: hover) {
+  .krasnoyarsk-print .kp-press:hover .kp-command { color: #fff9ec; background: #3b3131; }
+}

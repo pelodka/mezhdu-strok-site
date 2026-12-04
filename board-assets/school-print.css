@@ -1,0 +1,49 @@
+.school-print {margin: 16px 0; color: #263b40;}
+.school-print .sp-pour {
+  display: block; position: relative; width: 100%; margin: 0; padding: 0;
+  overflow: hidden; border: 2px solid #293d42; border-radius: 0;
+  background: #eddfbd; color: #fff1cf; cursor: pointer; touch-action: manipulation;
+}
+.school-print .sp-art {display: block; width: 100%; height: auto;}
+.school-print .sp-pour:focus-visible {outline: 3px solid #a04129; outline-offset: 3px;}
+.school-print .sp-action {
+  position: absolute; left: .46em; bottom: .4em; padding: .24em .54em .29em;
+  border: 1px solid #f4d6a3; background: #223a40; color: #fff3cf;
+  font: 650 .83rem/1.2 var(--sans, sans-serif); transform: rotate(-2deg); pointer-events: none;
+}
+.school-print .sp-pour:is(:hover,:focus-visible) .sp-action {background: #f1d8a6; color: #233a40;}
+.school-print .sp-pot {transform-origin: 175px 136px;}
+.school-print .sp-stream {stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;}
+.school-print .sp-tea,.school-print .sp-steam {opacity: 0;}
+.school-print .sp-poured .sp-tea,.school-print .sp-poured .sp-steam {opacity: 1;}
+.school-print .sp-caption {margin: 0; background: #f1e4c8; border-bottom: 1px solid #b4a580; font: 14px/1.47 var(--sans, sans-serif);}
+.school-print .sp-caption p {margin: 0; padding: 10px 12px;}
+.school-print .sp-project {border-top: 1px solid #b4a580;}
+.school-print .sp-caption a {color: #713a26; text-decoration: underline; text-underline-offset: 2px;}
+.school-print .sp-caption a:focus-visible {outline: 2px solid #88412a; outline-offset: 2px;}
+@media (prefers-reduced-motion: no-preference) {
+  .school-print .sp-poured .sp-pot {animation: school-print-pour 1.35s ease-in-out both;}
+  .school-print .sp-poured .sp-stream {animation: school-print-stream 1.35s linear both;}
+  .school-print .sp-poured .sp-tea {animation: school-print-fill 1.35s ease-out both; transform-box: fill-box; transform-origin: center;}
+  .school-print .sp-poured .sp-steam {animation: school-print-steam 1.35s ease-out both;}
+  @keyframes school-print-pour {
+    0%,100% {transform: rotate(0);}
+    28%,69% {transform: rotate(25deg);}
+    84% {transform: rotate(9deg);}
+  }
+  @keyframes school-print-stream {
+    0%,27% {stroke-dashoffset: 1; opacity: 0;}
+    29% {stroke-dashoffset: 1; opacity: 1;}
+    43%,62% {stroke-dashoffset: 0; opacity: 1;}
+    73% {stroke-dashoffset: -1; opacity: 1;}
+    75%,100% {stroke-dashoffset: -1; opacity: 0;}
+  }
+  @keyframes school-print-fill {
+    0%,41% {opacity: 0; transform: scale(.2);}
+    64%,100% {opacity: 1; transform: scale(1);}
+  }
+  @keyframes school-print-steam {
+    0%,65% {opacity: 0; transform: translateY(8px);}
+    100% {opacity: 1; transform: translateY(0);}
+  }
+}

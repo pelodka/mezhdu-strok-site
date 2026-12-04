@@ -1,0 +1,125 @@
+/* The two ink passes meet at opposite edges of the plate. The marks follow
+   the board; their line weight stays constant at any magnification. */
+.arrival-register, .sheet-press-edge, .sheet-ink-pull, .return-impression { display: none; }
+#detail-panel { transform-origin: 0 0; overscroll-behavior: contain; }
+#detail-panel::backdrop {
+  background: radial-gradient(circle, #211d2b3d 0 .6px, transparent .9px) 0 0 / 4px 4px,
+              linear-gradient(104deg, #211d2224, #1d234a70);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .canvas > .arrival-register {
+    display: block;
+    position: absolute;
+    z-index: 12;
+    pointer-events: none;
+    animation: register-release .55s linear both;
+  }
+  .arrival-register::before, .arrival-register::after {
+    content: "";
+    position: absolute;
+    inset: calc(-4 * var(--cut-unit));
+    border: calc(3 * var(--cut-unit)) solid var(--print-red);
+    clip-path: polygon(0 0, 29% 0, 22% 12%, 4% 12%, 4% 45%, 0 51%);
+    animation: register-left .30s cubic-bezier(.15,.7,.15,1) both;
+  }
+  .arrival-register::after {
+    border-color: var(--print-blue);
+    clip-path: polygon(100% 100%, 71% 100%, 78% 88%, 96% 88%, 96% 55%, 100% 49%);
+    animation-name: register-right;
+  }
+  @keyframes register-left { from { translate: calc(-13 * var(--cut-unit)) calc(-5 * var(--cut-unit)); } }
+  @keyframes register-right { from { translate: calc(13 * var(--cut-unit)) calc(5 * var(--cut-unit)); } }
+  @keyframes register-release { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
+  #detail-panel[open]::backdrop { animation: sheet-backdrop .28s ease-out; }
+  @keyframes sheet-backdrop { from { opacity: 0; } }
+
+  /* The reverse of the sheet only catches light at the travelling fold. */
+  .sheet-press-edge {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    height: 100%;
+    background: repeating-linear-gradient(145deg, transparent 0 3px, #201d214a 3.5px 4.5px),
+                linear-gradient(90deg, var(--second-ink,var(--print-blue)), var(--press-ink,var(--print-red)));
+    pointer-events: none;
+    animation: unfold-edge .43s both;
+  }
+  @keyframes unfold-edge {
+    0%, 53% { opacity: 0; }
+    56% {
+      clip-path: polygon(0 calc(var(--fold-start) - 13px),100% calc(var(--fold-start) + var(--fold-depth) - 13px),100% calc(var(--fold-start) + var(--fold-depth)),0 var(--fold-start));
+      opacity: 1;
+      animation-timing-function: cubic-bezier(.2,.8,.25,1);
+    }
+    100% { clip-path: polygon(0 100%,100% 100%,100% 100%,0 100%); opacity: 1; }
+  }
+
+  /* A turn of the press, printed below the line of type. Only the leading
+     millimetres of the paper catch the second ink. The text stays exposed. */
+  #panel-content > h2:has(.sheet-ink-pull) { position: relative; }
+  .sheet-ink-pull {
+    display: block;
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 8px;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: left center;
+    animation: finish-rule .52s cubic-bezier(.16,.71,.18,1) both;
+    background: linear-gradient(112deg, var(--press-ink,var(--print-red)) 0 47%,
+      var(--print-black) 47.3% 57%, var(--print-paper) 57.3% 59%,
+      var(--second-ink,var(--print-blue)) 59.3% 100%);
+  }
+  #detail-panel[data-pull-direction="back"] .sheet-ink-pull { transform-origin: right center; }
+  @keyframes finish-rule {
+    0% { transform: scaleX(.035); }
+    64% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  /* The proof that returns carries the title of the destination. No duplicate
+     identity, focus target or photograph is placed in the accessibility tree. */
+  .return-impression {
+    display: grid;
+    position: fixed;
+    z-index: 40;
+    align-content: center;
+    overflow: hidden;
+    padding-inline: 5px;
+    box-sizing: border-box;
+    transform-origin: 0 0;
+    pointer-events: none;
+    user-select: none;
+    container-type: inline-size;
+    background: var(--grain), var(--print-paper);
+    border: 2px solid var(--print-black);
+    box-shadow: -3px 4px var(--print-red), 3px -2px var(--print-blue);
+  }
+  .return-impression::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 58%;
+    background-color: var(--branch-ink, var(--print-blue));
+    background-image: var(--branch-pattern);
+    background-size: var(--branch-pattern-size);
+    clip-path: var(--branch-cut, polygon(15% 0,100% 0,100% 100%,74% 100%));
+  }
+  .return-impression > span {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--print-paper);
+    background: var(--print-black);
+    font: 950 clamp(11px,13cqi,43px)/.98 var(--print-display);
+    letter-spacing: -.05em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    box-shadow: -.055em .065em var(--branch-ink,var(--print-red));
+  }
+}
+@media (forced-colors:active) {
+  #detail-panel { border: 1px solid CanvasText; }
+  #detail-panel::backdrop { background: Canvas; opacity: .65; }
+}

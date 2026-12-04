@@ -1,0 +1,145 @@
+/* Three inks on a single sheet. The coloured shapes under the family are print
+   plates; the thin registered paths above them are the actual relationships. */
+.board-frame {
+  padding:0; background:var(--print-paper); box-shadow:none;
+}
+.board-frame::after {inset:0; box-shadow:inset 0 0 0 1px #271d2320;}
+.viewport, .canvas:not(.overview-scale) {
+  background-color:var(--print-paper);
+  background-image:var(--grain),radial-gradient(ellipse farthest-side,#35251540 .5px,transparent .8px);
+  background-size:160px 160px,7px 9px;
+}
+.viewport {scrollbar-color:#31252e #eedab1;}
+.board-frame:has(.overview-scale) .viewport,.canvas.overview-scale {background:#202333;scrollbar-color:#d7b585 #202333;}
+.press-overprint {position:absolute;pointer-events:none;z-index:-1;overflow:visible;opacity:.93;}
+.canvas.overview-scale .press-overprint,.canvas.following-thread .press-overprint {visibility:hidden;}
+.canvas:not(.overview-scale) .threads .kin-parent {stroke:#31252a;stroke-width:2.25;opacity:.83;}
+.canvas:not(.overview-scale) .threads .kin-spouse {stroke:#4a4180;stroke-width:2.4;}
+.canvas:not(.overview-scale) .threads .kin-secondary {stroke:#4e4565;stroke-width:2;}
+.canvas:not(.overview-scale) .threads .highlighted-thread,
+.canvas:not(.overview-scale) .threads .central-cord {stroke:#b52e19;stroke-width:3.5;filter:none;}
+.canvas:not(.overview-scale) .threads .clue-thread {stroke:#3c4692;stroke-width:1.9;}
+.canvas:not(.overview-scale) #threads path[data-silk] {opacity:0;}
+.canvas:not(.overview-scale) .card:is(.person-card,.photo-card) {
+  --card-ink:#292329; --card-tint:#fbedd1;
+  background:var(--card-tint); border:0; border-radius:0; color:var(--card-ink);
+  box-shadow:inset 0 3px var(--card-ink),inset 0 -1px var(--card-ink),3px 3px 0 -1px #28212a;
+}
+.canvas:not(.overview-scale) .card.person-card {padding:13px 11px 12px;}
+.canvas:not(.overview-scale) .card.person-card .card-role,
+.canvas:not(.overview-scale) .card.photo-card .card-role {
+  color:inherit;font:800 10px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;
+}
+.canvas:not(.overview-scale) .card:is(.person-card,.photo-card) .card-title {
+  font:900 22px/1.02 "Arial Black","Arial",var(--sans);letter-spacing:-.065em;color:inherit;
+}
+.canvas:not(.overview-scale) .card:is(.person-card,.photo-card)>.pin {
+  width:7px;height:7px;top:-2px;background:var(--card-ink);box-shadow:none;border:0;border-radius:0;rotate:45deg;
+}
+.canvas:not(.overview-scale) .card:is(.person-card,.photo-card)::after {opacity:.31;}
+.canvas:not(.overview-scale) .card.photo-card .image-area,
+.canvas:not(.overview-scale) .card.photo-card .image-area img {background:#f1ddae;}
+.canvas:not(.overview-scale) .card.photo-card::before {display:none;}
+.canvas:not(.overview-scale) .card.photo-card .photo-copy {padding:9px 10px 11px;}
+.canvas:not(.overview-scale) .card.photo-card .image-note {background:#211e24;color:#ffeecc;bottom:0;left:0;}
+/* Each person keeps a single portrait. The unaltered photograph is accessible in the detailed record. */
+.canvas:not(.overview-scale) .card.family-member {
+  --card-ink:#27212b;--ink-register:#c73521;background:#fae9c4;
+  border:0;border-radius:0;padding:0;min-height:0;color:var(--card-ink);
+  box-shadow:-4px 4px 0 var(--ink-register),inset 0 0 0 2px var(--card-ink);
+}
+.canvas:not(.overview-scale) .card.family-member:is([data-id="P-0002"],[data-id="P-0085"]) {--ink-register:#293f97;}
+.canvas:not(.overview-scale) .card.family-member::before {
+  content:"";display:block;position:absolute;inset:0 0 auto 0;width:auto;height:110px;
+  clip-path:polygon(0 0,100% 0,100% 26%,0 93%);background:var(--ink-register);
+}
+.canvas:not(.overview-scale) .card.family-member .card-copy {
+  position:relative;display:grid;grid-template-columns:48% 1fr;grid-template-rows:minmax(39px,auto) 60px auto;gap:0;
+}
+.canvas:not(.overview-scale) .card.family-member .card-copy .portrait-thumb {
+  position:relative;grid-area:1/1/3/2;inset:auto;width:100%;height:100%;min-height:99px;object-fit:cover;object-position:center 32%;
+  border:0!important;box-shadow:none!important;transform:none;rotate:0;translate:0;mix-blend-mode:normal;
+  filter:grayscale(.7) contrast(1.04) brightness(1.06);background:#fbead0;
+}
+.canvas:not(.overview-scale) .card.family-member .card-copy .card-role {
+  align-self:start;justify-self:start;margin:0;padding:7px 5px;background:var(--card-ink);color:#fff0ce;
+  font:800 9px/1.16 var(--sans);letter-spacing:.055em;
+}
+.canvas:not(.overview-scale) .card.family-member .family-year {
+  color:var(--card-ink);align-self:end;margin:0;padding:0 2px 8px 5px;
+  font:900 28px/.85 "Arial Black",Arial,sans-serif;letter-spacing:-.09em;
+}
+.canvas:not(.overview-scale) .card.family-member .card-copy .card-title {
+  width:100%;margin:0;padding:8px 8px 9px;border-top:2px solid var(--card-ink);
+  font:900 23px/.99 "Arial Black","Arial",var(--sans);letter-spacing:-.065em;background:#faeacb;
+}
+.canvas:not(.overview-scale) .card.family-member>.pin {background:#f8dfab;left:95%;z-index:5;}
+.canvas:not(.overview-scale) .card.highlighted {outline:0;}
+.canvas:not(.overview-scale) .card.current-stop,
+.canvas:not(.overview-scale) .card:focus-visible {outline:3px solid #14287f;outline-offset:5px;z-index:6;}
+.canvas:not(.overview-scale) .card:is(.person-card,.photo-card):hover {
+  outline:2px solid #292124;outline-offset:2px;
+}
+.canvas:not(.overview-scale) .card[data-id="P-0022"] {--card-tint:#f4c9a3;--card-ink:#72271b;}
+.canvas:not(.overview-scale) .card[data-id="P-0005"] {--card-tint:#294096;--card-ink:#fff0cb;box-shadow:-4px 4px #302336;}
+.canvas:not(.overview-scale) .card[data-id="P-0006"] {--card-ink:#1f2331;--card-tint:#fcecc7;}
+.canvas:not(.overview-scale) .word-thread-plate text {
+  paint-order:stroke fill;stroke:#f9eacb;stroke-width:2.25px;stroke-linejoin:round;
+}
+.canvas.following-thread::before {background:radial-gradient(ellipse 640px 460px at var(--lit-x,50%) var(--lit-y,50%),transparent,#332b4936 88%);}
+.canvas:not(.overview-scale) .district {background:#233c91;color:#fff3d3;font:800 17px/1 var(--sans);}
+.controls {
+  background:var(--print-black);color:var(--print-paper);border:0;border-bottom:3px solid var(--print-black);gap:5px;
+}
+.controls .locate-label {color:var(--print-paper);font:650 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.07em;}
+.controls button,.controls :is(#material-layer,#locate-couple,#fit-all,#locate-irina) {
+  background:transparent;border:0;border-radius:0;color:var(--print-paper);font-weight:730;
+}
+.controls .zoom-controls {border-left:1px solid #b4a690;}
+.controls #irina-sections {border:1px solid var(--print-paper);border-radius:0;background:var(--print-black);color:var(--print-paper);}
+.controls :is(button,#material-layer,#locate-couple,#fit-all,#locate-irina):is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]),.controls #irina-sections:focus-visible {background:var(--print-blue);color:white;outline:1px solid var(--print-paper);outline-offset:-1px;}
+body:has(.canvas.overview-scale) .controls #fit-all {background:var(--print-paper);color:var(--print-black);}
+.board-key {background:#242127;color:#f9eccc;border:0;}
+.board-key a {color:inherit;}
+/* The print treatment follows the reader through search and the linked records. */
+.detail-panel {border-left:4px solid #27202b;background:#f7ebcf;color:#28232a;box-shadow:-6px 0 #c33720;}
+.detail-panel .drawer-top {background:#24222b;color:#fff0cc;}
+.detail-panel .drawer-top button {color:inherit;border-color:#c4b99c;}
+.detail-panel h2 {color:#26212a;font:900 clamp(28px,3vw,45px)/.99 "Arial Black",Arial,sans-serif;letter-spacing:-.065em;}
+.detail-panel .index-search {border:2px solid #223783;background:#fff7e2;}
+.detail-panel .detail-kind {color:#7b291a;}
+@media(max-width:540px) {
+  .controls {display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 3px;padding:4px 5px;}
+  .controls .locators {display:contents;} .controls button {white-space:nowrap;}
+  #locate-couple {grid-area:1/1;} #anton-branches {grid-area:1/2;} #locate-irina {grid-area:1/3;justify-self:start;}
+  #material-layer {grid-area:2/1;justify-self:start;} .zoom-controls {grid-area:2/2/3/4;justify-self:end;}
+  #irina-sections {grid-area:3/1/4/3;max-width:100%;} #next-pin {grid-area:3/3;}
+}
+
+/* The route begins where the parents' and children's lines actually meet. */
+.canvas:not(.overview-scale) .family-knot:not([hidden]) {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  width:max-content; min-height:46px; height:auto; padding:6px 12px 6px 8px;
+  transform:translate(-50%,-50%) rotate(-3deg);
+  color:var(--print-paper); background:var(--print-black); border:2px solid var(--print-paper);
+  border-radius:0; box-shadow:-4px 3px var(--print-red),3px -2px var(--print-blue);
+}
+.family-knot::before {display:none;}
+.family-knot span {transform:none;text-shadow:none;}
+.family-knot .knot-label {font:750 16px/1 var(--sans); white-space:nowrap;}
+.family-knot .knot-mark {display:block;position:relative;width:28px;height:21px;}
+.family-knot .knot-mark::before,.family-knot .knot-mark::after {
+  content:"";position:absolute;width:15px;height:9px;box-sizing:border-box;
+  border:3px solid var(--print-paper);border-radius:8px;transform:rotate(-42deg);
+}
+.family-knot .knot-mark::before {bottom:3px;left:2px;box-shadow:-1px 2px var(--print-red);}
+.family-knot .knot-mark::after {top:3px;right:2px;box-shadow:1px -2px #879cfa;}
+.canvas:not(.overview-scale) .family-knot:is(:hover,:focus-visible) {background:var(--print-blue);filter:none;}
+@media (pointer:coarse) {
+  .canvas:not(.overview-scale) .family-knot:not([hidden]) {min-height:clamp(46px,calc(44px / var(--tree-scale,1)),77px);}
+}
+@media(max-width:360px) {
+  .controls {grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) minmax(0,1fr);}
+  .controls .locators button {max-width:100%;white-space:normal;font-size:10.5px;padding-inline:3px;}
+  .controls #locate-irina {justify-self:stretch;}
+}

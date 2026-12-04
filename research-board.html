@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f6e6c3' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23c83620' d='M3 7h7v19H3z'/%3E%3Cpath fill='%23201d21' d='M6 5h7l6 10 6-10h4v20h-5V14l-6 9-6-10v12H6z'/%3E%3C/svg%3E">
+  <title>Между строк · Семейное дерево</title>
+  <link rel="stylesheet" href="board-assets/print-tokens.css?v=89e1b498fe29d117">
+  <link rel="stylesheet" href="board-assets/board.css?v=9fa2e8ea242d23d6">
+  <link rel="stylesheet" href="board-assets/atlas.css?v=a02b50b7afa5f15c">
+  <link rel="stylesheet" href="board-assets/relief.css?v=cf194a7702174717">
+  <link rel="stylesheet" href="board-assets/theatre.css?v=de0a18d54b62620a">
+  <link rel="stylesheet" href="board-assets/folio-field.css?v=2d6ab64b86050068">
+  <link rel="stylesheet" href="board-assets/entry-words.css?v=270dc9f0b94e0518">
+  <link rel="stylesheet" href="board-assets/word-threads.css?v=ec8b13047aeb385d">
+  <link rel="stylesheet" href="board-assets/read-memory.css?v=1c9e139900d3d494">
+  <link rel="stylesheet" href="board-assets/forge.css?v=a7ef09094176df01">
+  <link rel="stylesheet" href="board-assets/school-print.css?v=1cac22a348ed6000">
+  <link rel="stylesheet" href="board-assets/krasnoyarsk-print.css?v=bc817e16a08d3cb4">
+  <link rel="stylesheet" href="board-assets/branch-print.css?v=6396eecec0a55492">
+  <link rel="stylesheet" href="board-assets/tree-cards.css?v=e041fe319cc401a8">
+  <link rel="stylesheet" href="board-assets/card-folio.css?v=8ea20f3db8740d60">
+  <link rel="stylesheet" href="board-assets/tree-threads.css?v=30341bd0426d95dd">
+  <link rel="stylesheet" href="board-assets/tree-motion.css?v=f48eade380da9508">
+  <style>
+    @media (max-width:800px) {
+      .edition .edition-nav { grid-template-columns: minmax(0,1fr); }
+      .edition .edition-nav #trail-picker { border-inline: 0; }
+    }
+  </style>
+  <script defer src="board-assets/board-data.js?v=10f09da75840d17c"></script>
+  <script defer src="board-assets/theatre.js?v=9e431369ae53fdff"></script>
+  <script defer src="board-assets/word-threads.js?v=932c6e2cde334b3c"></script>
+  <script defer src="board-assets/read-memory.js?v=3b12f5baaaf329d0"></script>
+  <script defer src="board-assets/print-interaction.js?v=ed94852b90d9b9ab"></script>
+  <script defer src="board-assets/school-print.js?v=6c4b63a70f9e4d07"></script>
+  <script defer src="board-assets/krasnoyarsk-print.js?v=c9cf689a7233ae03"></script>
+  <script defer src="board-assets/forge.js?v=bf93b33af57deb87"></script>
+  <script defer src="board-assets/overview.js?v=507dbefec14182a4"></script>
+  <script defer src="board-assets/layout.js?v=4ce116711ba7ac71"></script>
+  <script defer src="board-assets/board.js?v=f8a06279359766a8"></script>
+  <script defer src="board-assets/tree-threads.js?v=1383e541a746fbe1"></script>
+  <script defer src="board-assets/press-motion.js?v=5ebe7d77cd6c26a8"></script>
+</head><body>
+  <header class="edition">
+    <div class="edition-name">
+      <div class="imprint"><span class="entry-edition-kind">Семейное дерево</span> Марьясовы <span>·</span> Коренковы</div>
+      <h1>Между <em>строк</em></h1>
+    </div>
+    <button type="button" id="open-index" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">Найти человека <kbd aria-hidden="true">/</kbd></button>
+
+    <nav class="edition-nav" aria-label="Навигация по семейному архиву">
+      <button type="button" id="trail-picker" aria-haspopup="dialog" aria-label="Нить родства">Нить родства <span aria-hidden="true">↗</span></button>
+    </nav>
+  </header>
+  <main>
+    <div class="controls" aria-label="Навигация по доске">
+      <div class="locators">
+        <span class="locate-label">Перейти</span>
+        <button type="button" id="locate-couple">Антон, Ирина и дети</button>
+        <button type="button" id="anton-branches" aria-haspopup="dialog">Ветви Антона</button>
+        <button type="button" id="locate-irina" aria-controls="irina-sections" aria-expanded="false">Предки Ирины</button>
+        <select id="irina-sections" aria-label="Раздел семейной ветви Ирины" hidden></select>
+        <button type="button" id="next-pin" hidden>Следующая →</button>
+      </div>
+      <div class="zoom-controls" role="group" aria-label="Масштаб доски">
+        <button type="button" id="zoom-out" aria-label="Уменьшить">−</button>
+        <output id="magnification" aria-label="Масштаб"></output>
+        <button type="button" id="zoom-in" aria-label="Увеличить">+</button>
+        <button type="button" id="fit-all">Всё дерево</button>
+      </div>
+    </div>
+    <section class="board-frame" aria-label="Семейное дерево">
+      <div id="relief-plane"><div id="viewport" class="viewport" tabindex="0" aria-label="Семейная доска. Перетаскивайте её мышью или пальцем. Для масштаба используйте жест двумя пальцами или кнопки плюс и минус. Клавиши со стрелками перемещают доску.">
+        <div class="extent" id="extent"><div class="canvas" id="canvas">
+          <svg class="threads" id="threads" aria-hidden="true" focusable="false"></svg>
+          <button type="button" id="family-knot" class="family-knot" aria-label="Нить родства — выбрать родственника" hidden><span class="knot-mark" aria-hidden="true"></span><span class="knot-label">Нить родства</span></button>
+          <div class="cards" id="cards"></div>
+          <svg class="threads thread-tips" id="thread-tips" aria-hidden="true" focusable="false"></svg>
+        </div></div>
+      </div>
+      </div>
+      <div id="map-labels" class="map-labels"></div>
+      <nav class="trail-bar" id="trail-bar" hidden aria-label="Маршрут по родственным связям">
+        <button id="trail-prev" aria-label="Предыдущий родственник">←</button>
+        <div class="trail-stop" aria-live="polite" aria-atomic="true">
+          <span class="trail-folio"><span>Нить родства</span><b id="trail-count"></b></span>
+          <div class="trail-caption"><button type="button" id="trail-name"></button><span id="trail-context"></span></div>
+        </div>
+        <button type="button" id="trail-source" aria-haspopup="dialog" hidden></button>
+        <button id="trail-next" aria-label="Следующий родственник">→</button>
+        <button id="trail-exit" aria-label="Завершить маршрут">×</button>
+      </nav>
+      <noscript><p class="no-js">Для просмотра семейного дерева включите JavaScript.</p></noscript>
+    </section>
+    <footer class="board-key">
+      <details class="tree-line-key">
+        <summary>Линии дерева</summary>
+        <ul>
+          <li><i class="line-sample parent" aria-hidden="true"></i>От родителя к ребёнку</li>
+          <li><i class="line-sample marriage" aria-hidden="true"></i>Супруги</li>
+          <li><i class="line-sample relative" aria-hidden="true"></i>Другие родственные связи</li>
+          <li><i class="line-sample step" aria-hidden="true"></i>Текущий шаг маршрута</li>
+        </ul>
+      </details>
+      <span class="board-instruction">Приблизьте нить, чтобы прочитать её. Нажмите на имя, чтобы открыть карточку.</span>
+    </footer>
+  </main>
+  <dialog id="detail-panel" class="detail-panel" aria-label="Семейная карточка">
+    <div class="drawer-top"><button type="button" id="panel-back" class="panel-back" hidden>← Указатель имён</button><button type="button" id="panel-search" class="drawer-search">Поиск</button><button type="button" id="panel-close" class="close-button" aria-label="Закрыть подробности">×</button></div>
+    <div id="panel-content" class="panel-content"></div>
+  </dialog>
+</body></html>

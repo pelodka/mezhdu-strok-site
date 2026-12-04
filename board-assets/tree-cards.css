@@ -1,0 +1,476 @@
+/* Two printing inks run across both sides of every card. A smaller
+   impression retains each branch's original pattern and silhouette. */
+:is(.card,.detail-panel,.map-tag)[data-print-branch] {
+  --stock: color-mix(in srgb,var(--print-paper) 94%,var(--branch-paper));
+  --press-ink: var(--print-red);
+  --second-ink: var(--print-blue);
+}
+:is(.card,.detail-panel,.map-tag):is([data-print-branch="maryasov"],[data-print-branch="korenkov"],[data-print-branch="shishov"],[data-print-branch="plokhov"],[data-print-branch="kolodkin"],[data-id="P-0002"],[data-id="P-0085"]) {
+  --press-ink: var(--print-blue);
+  --second-ink: var(--print-red);
+}
+/* The front is set like a small bookplate. The right-hand block carries
+   either the actual portrait or the cut initial of the recorded surname. */
+.canvas:not(.overview-scale) .card[data-print-branch] {
+  --type-gutter: 10px;
+  --cut-width: 62px;
+  color: var(--print-black);
+  background: var(--grain), var(--stock);
+  box-shadow: inset 0 0 0 1.5px var(--print-black), -3px 4px var(--press-ink);
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) {
+  padding: 0;
+  min-height: 100px;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member)::before {
+  inset: 0 0 0 auto;
+  width: var(--cut-width);
+  height: auto;
+  clip-path: polygon(18% 0,100% 0,100% 100%,0 100%,0 37%);
+  background: var(--grain), linear-gradient(153deg,var(--press-ink) 0 72%,var(--print-black) 72.7%);
+  opacity: 1;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member)::after {
+  content: none;
+}
+/* This is the same letter as the name immediately below it. The stamped
+   initial is purely graphic and does not add another spoken label. */
+.canvas:not(.overview-scale) .card.person-card[data-surname-initial]:not(.has-portrait-thumb)::after {
+  content: attr(data-surname-initial);
+  content: attr(data-surname-initial) / "";
+  inset: 0 1px auto auto;
+  display: grid;
+  place-items: center;
+  width: calc(var(--cut-width) - 2px);
+  height: 69px;
+  padding-left: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--stock);
+  background: transparent;
+  clip-path: none;
+  font: 950 65px/.88 var(--print-display);
+  text-align: center;
+  text-shadow: -2px 3px var(--print-black);
+  transform: skewY(-6deg);
+  transform-origin: center;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) :is(.card-copy,.photo-copy) {
+  position: relative; z-index: 1;
+  display: flow-root;
+  padding: 7px var(--type-gutter) 11px;
+}
+/* The branch sign sits in the black corner, so its contour is visible on
+   both portrait and letter plates without printing over a face or a name. */
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) :is(.card-copy,.photo-copy)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 2px; bottom: 2px;
+  width: 43px; height: 23px;
+  clip-path: var(--branch-cut);
+  background-color: var(--branch-ink);
+  background-image: var(--branch-pattern);
+  background-size: var(--branch-pattern-size);
+  pointer-events: none;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-role {
+  display: table;
+  width: fit-content;
+  max-width: calc(100% - var(--cut-width) + 6px);
+  margin: 0 0 6px;
+  padding: 1px 0 3px;
+  border-bottom: 1px solid var(--print-black);
+  color: var(--print-black);
+  background: transparent;
+  font: 800 10.5px/1.12 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .035em;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-title {
+  display: block;
+  width: calc(100% - var(--cut-width) + var(--type-gutter) - 2px);
+  padding: 0;
+  color: var(--print-black);
+  background: transparent;
+  font: 900 22px/1.07 var(--print-display);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-title:has(.name-surname) {
+  font: 700 17.5px/1.08 var(--sans);
+  letter-spacing: -.025em;
+}
+.canvas:not(.overview-scale) .card[data-print-branch] .name-surname {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: calc(var(--w) - 20px);
+  margin: 5px 0 1px -2px;
+  padding: 1px 4px 3px 2px;
+  color: var(--print-black);
+  background: var(--stock);
+  font: 950 clamp(14px,calc((var(--w) - 24px) / var(--surname-length,9) * 1.21),29px)/1.01 var(--print-display);
+  letter-spacing: -.06em;
+  text-transform: uppercase;
+  text-shadow: -1px 1.3px color-mix(in srgb,var(--press-ink) 83%,var(--stock));
+  transform: skewY(-2deg);
+  transform-origin: left bottom;
+  overflow-wrap: anywhere;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .portrait-thumb {
+  position: absolute;
+  inset: 6px 5px auto auto;
+  z-index: -1;
+  float: none;
+  width: calc(var(--cut-width) - 9px);
+  height: 65px;
+  margin: 0;
+  object-fit: cover; object-position: center 35%;
+  border: 2px solid var(--stock);
+  outline: 1px solid var(--print-black);
+  box-shadow: -3px 3px 0 var(--print-black);
+  background: var(--stock);
+  filter: none; transform: none; rotate: 0; translate: 0;
+}
+.canvas:not(.overview-scale) .card[data-print-branch] .chart-dates {
+  display: table;
+  max-width: 100%;
+  margin: 7px 0 0;
+  padding: 1px 4px 1px 0;
+  border: 0;
+  color: var(--print-black);
+  background: var(--stock);
+  font: 700 11.5px/1.22 var(--mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card {
+  --cut-width: 45px;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card .image-area {
+  margin: 0; outline: 0; border-bottom: 3px solid var(--print-black); box-shadow: none;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card .image-area img {
+  background: var(--print-black);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card .image-note {
+  padding: 4px 8px;
+  color: var(--stock);
+  background: var(--print-black);
+  font: 700 10px/1.12 var(--mono);
+}
+.canvas:not(.overview-scale) .card[data-print-branch] > .pin {
+  background: var(--print-black); outline: 1px solid var(--stock);
+}
+/* Centre spread. A large flat year balances the photograph, and the name
+   is set into its own inked block, like the title on a printed cover. */
+.canvas:not(.overview-scale) .card[data-print-branch].family-member {
+  padding: 0;
+  background: var(--grain), var(--press-ink);
+  box-shadow: -4px 5px var(--second-ink), 2px 2px var(--print-black);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member::before {
+  inset: 0 auto auto 0; width: 58%; height: 100px;
+  clip-path: polygon(0 100%,100% 7%,100% 53%,34% 100%);
+  background: var(--print-black);
+  opacity: 1;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy {
+  display: grid; gap: 0;
+  grid-template-columns: minmax(0,55%) minmax(0,1fr);
+  grid-template-rows: 37px 63px auto;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .portrait-thumb {
+  grid-area: 1/2/3/3;
+  width: 100%; height: 100px; min-height: 0; margin: 0;
+  object-fit: cover; object-position: center 33%; filter: none;
+  outline: 2px solid var(--print-black); outline-offset: -2px;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-role {
+  grid-area: 1/1; align-self: start; justify-self: start;
+  max-width: 100%; padding: 5px 7px;
+  color: var(--stock); background: var(--print-black);
+  font: 800 10.5px/1.13 var(--mono); letter-spacing: .02em;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .family-year {
+  grid-area: 2/1; align-self: end; justify-self: start;
+  color: var(--stock); background: transparent;
+  padding: 0 2px 7px 4px;
+  font: 950 51px/.91 var(--print-display); letter-spacing: -.085em;
+  transform: skewY(-4deg); transform-origin: left bottom;
+  text-shadow: -2px 2px var(--print-black);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-title {
+  grid-area: 3/1/4/3;
+  padding: 9px 10px 11px; border: 0;
+  color: var(--stock); background: var(--grain),var(--print-black);
+  box-shadow: inset 0 -3px var(--press-ink);
+  font: 900 24px/1.04 var(--print-display);
+  letter-spacing: -.045em; overflow-wrap: anywhere;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-title:has(.name-surname) {
+  font: 700 17.5px/1.13 var(--sans);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .name-surname {
+  margin-top: 6px;
+  padding: 0;
+  color: var(--stock); background: transparent;
+  text-shadow: -1.5px 1.5px var(--press-ink);
+  font-size: clamp(18px,calc((var(--w) - 26px) / var(--surname-length,9) * 1.24),32px);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].highlighted:not(.family-member) {
+  outline: 2px solid var(--branch-ink);
+  outline-offset: 3px;
+}
+.canvas:not(.overview-scale) .card:is(:focus-visible,.current-stop),
+.canvas:not(.overview-scale) .card[data-print-branch]:is(:focus-visible,.current-stop),
+.canvas:not(.overview-scale) .card[data-print-branch].highlighted:is(:focus-visible,.current-stop) {
+  outline: 3px solid var(--print-blue);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 5px var(--print-paper), 5px 7px 0 var(--print-black);
+}
+/* Different pieces of evidence keep their own silhouettes: a folded question,
+   a captioned document, a ruled witness slip and a cancelled proof. */
+.canvas:not(.overview-scale) .sticky-card {
+  --note-ink: var(--print-blue);
+  --note-stock: #fbedd1;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 12px 13px;
+  color: var(--print-black);
+}
+.canvas:not(.overview-scale) .sticky-card:not(.rejected,.unsuccessful) {
+  background: var(--note-stock);
+  box-shadow: inset 0 0 0 1.5px var(--note-ink), 3px 3px var(--note-ink);
+}
+.canvas:not(.overview-scale) .sticky-card:not(.document) .card-title {
+  font: italic 700 21px/1.07 var(--serif);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.canvas:not(.overview-scale) .sticky-card .status {
+  display: table;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 7px;
+  padding: 3px 5px;
+  border: 1px solid var(--note-ink);
+  color: var(--note-stock);
+  background: var(--note-ink);
+  font: 700 10.5px/1.16 var(--mono);
+  letter-spacing: .025em;
+}
+/* Folded slips have a narrow fold at their outer edge. Keep the shared
+   tack at its measured anchor, and the actual question clear of the fold. */
+.canvas:not(.overview-scale) .sticky-card.open-question {
+  --note-stock: #fae3a8;
+  --note-ink: #892b1b;
+  padding-right: 17px;
+  box-shadow: inset 4px 0 var(--print-red), inset 0 0 0 1.5px var(--note-ink), 3px 3px var(--note-ink);
+}
+.canvas:not(.overview-scale) .sticky-card.open-question::before {
+  inset: auto 0 0 auto;
+  width: 18px;
+  height: 28px;
+  background: linear-gradient(122deg,transparent 47%,var(--note-ink) 49% 54%,#edbb68 56%);
+}
+.canvas:not(.overview-scale) .sticky-card.family-account {
+  --note-ink: #753b32;
+  background: repeating-linear-gradient(to bottom,transparent 0 20px,#9e675924 20px 21px),var(--note-stock);
+}
+.canvas:not(.overview-scale) .sticky-card.document {--note-ink:var(--print-blue);padding:7px 8px 10px;border-left:5px solid var(--note-ink);}
+.canvas:not(.overview-scale) .sticky-card.document .card-title {font: 750 20px/1.08 var(--serif);overflow-wrap:anywhere;}
+.canvas:not(.overview-scale) .sticky-card.document .facsimile-window {outline:1.5px solid var(--note-ink);}
+.canvas:not(.overview-scale) .sticky-card.rejected {--note-ink:#852d25;--note-stock:#eadfcc;filter:none;}
+.canvas:not(.overview-scale) .sticky-card.rejected::after,
+.canvas:not(.overview-scale) .sticky-card.unsuccessful::after {background:var(--note-stock);}
+.canvas:not(.overview-scale) .sticky-card.rejected::before {
+  background: linear-gradient(to top right,transparent calc(50% - 1.15px),#962a20bd 50%,transparent calc(50% + 1.15px)),
+              linear-gradient(to bottom right,transparent calc(50% - 1.15px),#962a20bd 50%,transparent calc(50% + 1.15px));
+}
+.canvas:not(.overview-scale) .sticky-card.unsuccessful {--note-stock:#e8e4d7;--note-ink:#514d45;filter:none;}
+.canvas:not(.overview-scale) .sticky-card.unsuccessful .status {color:var(--note-ink);background:var(--note-stock);border-style:dashed;}
+/* The miniature has no type. Its locator supplies the family name. */
+.canvas.overview-scale .card[data-print-branch] {
+  background: var(--branch-flash);
+  box-shadow: inset 0 0 0 3px var(--print-black);
+}
+.canvas.overview-scale .card[data-print-branch]::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 1px;
+  width: auto;
+  height: auto;
+  z-index: 0;
+  clip-path: var(--branch-cut);
+  transform: none;
+  background: var(--branch-ink);
+  opacity: 1;
+  pointer-events: none;
+}
+.board-frame:has(.overview-scale) .map-tag[data-print-branch] button {
+  gap: 7px;
+  padding: 3px 8px 3px 3px;
+  color: var(--print-black);
+  background: var(--stock);
+  border: 1.5px solid var(--print-black);
+  box-shadow: -2px 2px 0 var(--branch-ink);
+  font: 850 14px/1.1 var(--print-display, "Arial Black", Arial, sans-serif);
+}
+.map-tag[data-print-branch] button::before {
+  width: 19px;
+  clip-path: polygon(0 0,100% 0,67% 100%,0 100%);
+}
+.board-frame:has(.overview-scale) .map-tag[data-print-branch] button:is(:hover,:focus-visible) {
+  color: var(--stock);
+  background: var(--print-black);
+  outline: 2px solid var(--stock);
+}
+.canvas:not(.overview-scale) .district {
+  background: var(--print-black);
+  color: var(--print-paper);
+  padding-block: 4px;
+  box-shadow: -3px 3px var(--print-red);
+  font: 800 17px/1.04 var(--print-display, "Arial Black", Arial, sans-serif);
+  letter-spacing: -.025em;
+}
+.canvas:not(.overview-scale) button.district:hover,
+.canvas:not(.overview-scale) button.district:focus-visible { background: var(--print-blue); }
+/* Opening the plate reveals the folded record sheet. The ribbon belongs to
+   the heading only, leaving the original photograph and evidence in clear space. */
+.detail-panel { --stock: var(--print-paper); }
+.detail-panel[data-print-branch] {
+  background-color: var(--stock);
+  box-shadow: -5px 0 var(--branch-ink);
+}
+.detail-panel .panel-content > .detail-kind,
+.detail-panel[data-print-branch] .panel-content > .detail-kind {
+  max-width: 100%;
+  display: inline-block;
+  color: var(--print-paper);
+  background: var(--print-black);
+  padding: 4px 7px;
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: .045em;
+}
+.detail-panel .panel-content > h2,
+.detail-panel[data-print-branch] .panel-content > h2 {
+  position: relative;
+  margin: 5px 0 20px;
+  padding: 3px 0 15px;
+  border: 0;
+  color: var(--print-black);
+  background: transparent;
+  box-shadow: none;
+  font: 950 clamp(32px,3.4vw,49px)/1.01 var(--print-display, "Arial Black", Arial, sans-serif);
+  letter-spacing: -.052em;
+  overflow-wrap: break-word;
+}
+.detail-panel .panel-content > h2::after,
+.detail-panel[data-print-branch] .panel-content > h2::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  border: 0;
+  background: linear-gradient(112deg,var(--print-black) 0 69%,transparent 69.5% 72%,var(--branch-ink,var(--print-red)) 72.5% 92%,var(--branch-flash,var(--print-blue)) 92.5%);
+  pointer-events: none;
+}
+/* The open folio shares the card's surname block and patterned edge. */
+.detail-panel[data-print-branch] .panel-content > .detail-kind {
+  position: relative; z-index: 1; padding: 5px 9px;
+  background: var(--branch-ink);
+  font: 800 11px/1.2 var(--mono);
+}
+.detail-panel[data-print-branch] .panel-content > h2 {
+  isolation: isolate;
+  container-type: inline-size;
+  margin: 0 0 25px; padding: 12px 10px 15px;
+  color: var(--print-black);
+  background: linear-gradient(113deg,var(--stock) 0 78%,color-mix(in srgb,var(--branch-paper) 60%,var(--stock)) 78.3%);
+  border-block-end: 5px solid var(--print-black);
+  box-shadow: 0 3px var(--second-ink);
+  font: 800 clamp(23px,2.4vw,36px)/1.05 var(--sans);
+  letter-spacing: -.042em;
+}
+.detail-panel[data-print-branch] .panel-content > h2::after {
+  z-index: -1;
+  inset: auto 0 0 auto; height: 71%; width: 24%;
+  clip-path: var(--branch-cut);
+  background-color: var(--branch-ink);
+  background-image: var(--branch-pattern);
+  background-size: var(--branch-pattern-size);
+  opacity: .25;
+}
+.detail-panel[data-print-branch] h2 .name-surname {
+  display: block; width: fit-content; max-width: 100%;
+  padding: 0 .11em .04em .07em; margin: .10em 0 .14em -.04em;
+  color: var(--stock); background: var(--print-black);
+  box-shadow: -.06em .055em var(--press-ink);
+  font: 950 clamp(22px,calc(114cqi / var(--surname-length,9)),53px)/1.03 var(--print-display);
+  text-transform: uppercase; letter-spacing: -.06em;
+  overflow-wrap: anywhere;
+}
+.detail-panel .person-actions button {
+  border: 1.5px solid var(--print-black);
+  border-radius: 0;
+  min-height: 42px;
+  color: var(--print-black);
+  background: #fff2d5;
+  font-weight: 750;
+}
+.detail-panel .person-actions .panel-action {
+  background: var(--print-black);
+  color: var(--print-paper);
+}
+.detail-panel .person-actions button:is(:hover,:focus-visible) {
+  color: white;
+  background: var(--print-blue);
+}
+.detail-panel .panel-content > h3 {
+  color: var(--print-black);
+  padding-top: 7px;
+  border-top: 2px solid var(--print-black);
+  font: 700 19px/1.18 var(--serif);
+}
+.detail-panel .facts { border-top: 1.5px solid var(--print-black); }
+.detail-panel .facts > div { border-color: #ac9a80; }
+.detail-panel .facts .fact-dt {
+  color: #493d38;
+  font: 700 10px/1.3 var(--mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+@media (max-width: 520px) {
+  .board-frame:has(.overview-scale) .map-tag[data-print-branch] button {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 2px 5px;
+  }
+  .map-tag[data-print-branch] button::before { width: 13px; }
+}
+
+/* The same proof mark accompanies an archived entry in the history and in a
+   person's related materials. Opening it uncovers the readable explanation. */
+.detail-panel .related-list [data-evidence-state="Ruled out"],
+.detail-panel .related-list [data-evidence-state="No match in source"] {
+  position: relative;
+  padding: 8px 10px 8px 16px;
+  border-left: 3px dashed #716a63;
+}
+.detail-panel .related-list [data-evidence-state="Ruled out"] {
+  border-left: 3px solid #933422;
+  background: linear-gradient(172deg,transparent 0 calc(50% - .8px),#a548325b 50%,transparent calc(50% + 1px));
+}
+.detail-panel .detail-kind[data-evidence-state="Ruled out"] {background:#8c3323;}
+.detail-panel .detail-kind[data-evidence-state="No match in source"] {
+  background:var(--print-paper);color:var(--print-black);border:1.5px dashed currentColor;
+}
+@media (forced-colors: active) {
+  .canvas:not(.overview-scale) .card, .detail-panel[data-print-branch] .panel-content > h2 {border: 1px solid CanvasText;}
+  .canvas:not(.overview-scale) .sticky-card.rejected .card-title,
+  .detail-panel .related-list [data-evidence-state="Ruled out"] {text-decoration:line-through;}
+  .canvas:not(.overview-scale) .card:focus-visible {outline: 3px solid Highlight;}
+}

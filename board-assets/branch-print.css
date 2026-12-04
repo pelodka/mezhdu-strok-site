@@ -1,0 +1,283 @@
+/* The same plate is used on the pin, its locator in the overview and its open record. */
+[data-print-branch] {
+  --branch-black: #20191e;
+  --branch-ink: #282326;
+  --branch-paper: #f2e2c1;
+  --branch-flash: #e5c388;
+  --branch-pattern: repeating-linear-gradient(90deg, var(--branch-flash) 0 2px, transparent 2px 6px);
+  --branch-pattern-size: auto;
+  --branch-cut: polygon(48% 0, 100% 0, 100% 100%, 84% 100%, 58% 48%, 31% 24%);
+}
+[data-print-branch="family"] {
+  --branch-ink: #ac2f20; --branch-paper: #ffe5aa; --branch-flash: #ff7951;
+  --branch-pattern: repeating-conic-gradient(from -12deg at 32% 59%, #273880 0deg 11deg, transparent 11deg 24deg);
+  --branch-cut: polygon(35% 0, 100% 0, 100% 100%, 65% 100%, 81% 59%, 48% 60%, 59% 35%);
+}
+[data-print-branch="myazin"] {
+  --branch-ink: #ac311f; --branch-paper: #ffc5a8; --branch-flash: #ff7954;
+  --branch-pattern: repeating-linear-gradient(133deg, transparent 0 5px, var(--branch-flash) 5px 9px);
+  --branch-cut: polygon(23% 0, 100% 0, 100% 100%, 79% 100%, 59% 50%, 72% 48%);
+}
+[data-print-branch="nesterenko"] {
+  --branch-ink: #60214d; --branch-paper: #f0c5df; --branch-flash: #f38ac2;
+  --branch-pattern: radial-gradient(circle at 50% 50%, var(--branch-flash) 0 2px, transparent 2.4px);
+  --branch-pattern-size: 8px 8px;
+  --branch-cut: ellipse(57% 94% at 104% -1%);
+}
+[data-print-branch="karnaukh"] {
+  --branch-ink: #805000; --branch-paper: #ffdd70; --branch-flash: #ffd133;
+  --branch-pattern: repeating-conic-gradient(var(--branch-flash) 0 25%, transparent 0 50%);
+  --branch-pattern-size: 12px 12px;
+  --branch-cut: polygon(35% 0, 100% 0, 100% 100%, 84% 100%, 84% 69%, 69% 69%, 69% 41%, 50% 41%, 50% 19%, 35% 19%);
+}
+[data-print-branch="maryasov"] {
+  --branch-ink: #243a91; --branch-paper: #bdd2ff; --branch-flash: #6995ff;
+  --branch-pattern: repeating-linear-gradient(165deg, var(--branch-flash) 0 2px, transparent 2px 6px, var(--branch-flash) 6px 10px, transparent 10px 17px);
+  --branch-cut: polygon(38% 0, 100% 0, 100% 100%, 88% 100%, 51% 58%, 81% 65%, 24% 18%, 56% 29%);
+}
+[data-print-branch="kolodkin"] {
+  --branch-ink: #005750; --branch-paper: #9fe4c9; --branch-flash: #40d1b4;
+  --branch-pattern: repeating-radial-gradient(ellipse at 50% 135%, transparent 0 6px, var(--branch-flash) 6.5px 9px, transparent 9.5px 13px);
+  --branch-pattern-size: 27px 15px;
+  --branch-cut: ellipse(57% 95% at 108% 85%);
+}
+[data-print-branch="shishov"] {
+  --branch-ink: #552891; --branch-paper: #d6c4ff; --branch-flash: #ae84fc;
+  --branch-pattern: repeating-conic-gradient(from 4deg at 86% 62%, transparent 0deg 8deg, var(--branch-flash) 8deg 14deg);
+  --branch-cut: polygon(38% 0, 100% 0, 100% 100%, 83% 100%, 73% 65%, 42% 78%, 60% 43%, 29% 26%, 57% 23%);
+}
+[data-print-branch="smirnov"] {
+  --branch-ink: #791d39; --branch-paper: #ffc4cd; --branch-flash: #fd7499;
+  --branch-pattern: conic-gradient(at 33% 66%, transparent 25%, var(--branch-flash) 0 50%, transparent 0),
+    conic-gradient(at 66% 33%, transparent 25%, var(--branch-flash) 0 50%, transparent 0);
+  --branch-pattern-size: 15px 15px;
+  --branch-cut: polygon(42% 0, 100% 0, 100% 100%, 73% 100%, 73% 75%, 57% 75%, 57% 48%, 39% 48%, 39% 23%, 26% 23%);
+}
+[data-print-branch="korenkov"] {
+  --branch-ink: #094e5a; --branch-paper: #a8dcd9; --branch-flash: #5fcacb;
+  --branch-pattern: repeating-radial-gradient(circle at 85% 35%, transparent 0 7px, var(--branch-flash) 7.5px 11px, transparent 11.5px 16px);
+  --branch-cut: ellipse(63% 72% at 107% 39%);
+}
+[data-print-branch="fomichev"] {
+  --branch-ink: #8c3518; --branch-paper: #ffc68b; --branch-flash: #ff933c;
+  --branch-pattern: repeating-linear-gradient(0deg, transparent 0 9px, var(--branch-flash) 9px 12px),
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--branch-flash) 12px 15px);
+  --branch-pattern-size: 27px 12px, 30px 24px;
+  --branch-cut: polygon(32% 0, 100% 0, 100% 100%, 79% 100%, 79% 73%, 62% 73%, 62% 48%, 47% 48%, 47% 20%, 32% 20%);
+}
+[data-print-branch="plokhov"] {
+  --branch-ink: #203e5d; --branch-paper: #c4e2e6; --branch-flash: #76bfd0;
+  --branch-pattern: linear-gradient(145deg, transparent 40%, var(--branch-ink) 41% 59%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 3px, var(--branch-flash) 3px 5px);
+  --branch-pattern-size: 17px 10px, auto;
+  --branch-cut: polygon(30% 0, 100% 0, 100% 100%, 91% 100%, 48% 53%, 75% 55%);
+}
+[data-print-branch="archive"] {
+  --branch-cut: polygon(51% 0, 100% 0, 100% 100%, 81% 100%, 81% 65%, 55% 44%, 66% 30%);
+}
+
+/* The pattern is under the type. Each line knocks out only the ink under its letters. */
+.canvas:not(.overview-scale) .card[data-print-branch] {
+  --card-ink: var(--branch-black);
+  color: var(--branch-black);
+  border: 0;
+  border-radius: 0;
+  background: var(--branch-paper);
+  box-shadow: inset 0 0 0 2px var(--branch-black), 3px 3px 0 var(--branch-black), -3px 3px 0 var(--branch-ink);
+}
+.canvas:not(.overview-scale) .card[data-print-branch]::before,
+.canvas:not(.overview-scale) .card[data-print-branch].family-member::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  transform: none;
+  clip-path: var(--branch-cut);
+  pointer-events: none;
+  background-color: var(--branch-ink);
+  background-image: var(--branch-pattern);
+  background-size: var(--branch-pattern-size);
+  box-shadow: none;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]::after {
+  inset: auto 2px 2px;
+  height: 4px;
+  z-index: -1;
+  opacity: 1;
+  mix-blend-mode: normal;
+  background: linear-gradient(90deg, var(--branch-ink) 0 35%, var(--branch-flash) 35% 77%, var(--branch-black) 77%);
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-role {
+  display: table;
+  width: fit-content;
+  max-width: 100%;
+  margin: -2px 0 5px;
+  padding: 2px 4px;
+  color: #fff3d8;
+  background: var(--branch-black);
+  letter-spacing: .055em;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-title {
+  display: inline;
+  color: var(--branch-black);
+  /* Keep the knockout clear of descenders on the preceding line of heavy Cyrillic. */
+  background: linear-gradient(var(--branch-paper), var(--branch-paper)) center / 100% 82% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 1px;
+  font-family: "Archivo Black", "Arial Black", var(--sans);
+  font-weight: 900;
+  line-height: 1.13;
+  letter-spacing: -.045em;
+}
+.canvas:not(.overview-scale) .card[data-print-branch] .chart-dates {
+  width: fit-content;
+  color: var(--branch-black);
+  background: var(--branch-paper);
+  font-weight: 600;
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .portrait-thumb {
+  position: relative;
+  inset: auto;
+  float: right;
+  width: 37px;
+  height: 42px;
+  margin: -16px -3px 2px 7px;
+  border: 2px solid #ffefd2;
+  background: #ffefd2;
+  box-shadow: 0 0 0 1px var(--branch-black), 3px 3px var(--branch-ink);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card .image-area {
+  outline: 2px solid var(--branch-black);
+  box-shadow: 3px 3px 0 var(--branch-flash);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].photo-card .image-area img,
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .portrait-thumb {
+  filter: none;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .portrait-thumb {
+  outline: 2px solid var(--branch-black);
+  outline-offset: -2px;
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-title {
+  color: var(--branch-black);
+  background: var(--branch-paper);
+  border-color: var(--branch-black);
+  box-shadow: inset 0 -5px var(--branch-ink);
+}
+.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .family-year {
+  justify-self: start;
+  color: var(--branch-black);
+  background: var(--branch-paper);
+  padding: 2px 4px 6px;
+}
+.canvas:not(.overview-scale) .card[data-print-branch] > .pin {
+  background: var(--branch-black);
+  outline: 1px solid var(--branch-paper);
+}
+.canvas:not(.overview-scale) .card[data-print-branch]:is(:focus-visible, .current-stop) {
+  outline: 3px solid var(--branch-black);
+  outline-offset: 4px;
+}
+
+/* At tree scale these blocks and the patterned locator labels replace illegible miniature type. */
+.canvas.overview-scale .card[data-print-branch] {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(127deg, var(--branch-flash) 0 58%, var(--branch-ink) 59% 91%, var(--branch-paper) 92%);
+  box-shadow: inset 0 0 0 6px var(--branch-paper);
+}
+.canvas.overview-scale .card[data-print-branch]::before,
+.canvas.overview-scale .card[data-print-branch]::after { display: none; }
+.board-frame:has(.overview-scale) .map-tag[data-print-branch] button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--branch-black);
+  border-radius: 0;
+  background: var(--branch-paper);
+  color: var(--branch-black);
+  box-shadow: 1px 1px var(--branch-paper), 3px 3px var(--branch-ink);
+  font: 850 14px/1.12 "Archivo Black", "Arial Black", var(--sans);
+  letter-spacing: -.035em;
+}
+.map-tag[data-print-branch] button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  pointer-events: none;
+  background-color: var(--branch-ink);
+  background-image: var(--branch-pattern);
+  background-size: var(--branch-pattern-size);
+  border: 1px solid var(--branch-ink);
+}
+.board-frame:has(.overview-scale) .map-tag[data-print-branch] button:is(:hover, :focus-visible) {
+  outline: 2px solid var(--branch-paper);
+  outline-offset: 3px;
+}
+.board-frame:has(.overview-scale) .map-tag[data-print-branch] .map-tag-tack { background: var(--branch-flash); }
+
+.detail-panel[data-print-branch] {
+  border-left-color: var(--branch-black);
+  box-shadow: -6px 0 var(--branch-ink);
+}
+.detail-panel[data-print-branch] .panel-content > .detail-kind {
+  display: inline-block;
+  padding: .32em .52em;
+  background: var(--branch-ink);
+  color: #fff6dc;
+}
+.detail-panel[data-print-branch] .panel-content > h2 {
+  position: relative;
+  margin: .2em 0 .58em;
+  padding: .13em .15em .43em;
+  color: var(--branch-black);
+  background: var(--branch-paper);
+  border: 2px solid var(--branch-black);
+  box-shadow: 4px 4px 0 var(--branch-ink);
+  letter-spacing: -.052em;
+}
+.detail-panel[data-print-branch] .panel-content > h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: .27em;
+  pointer-events: none;
+  border-top: 1px solid var(--branch-black);
+  background-color: var(--branch-ink);
+  background-image: var(--branch-pattern);
+  background-size: var(--branch-pattern-size);
+}
+@media (max-width: 520px) {
+  .board-frame:has(.overview-scale) .map-tag[data-print-branch] button {
+    font-size: 12px;
+    padding-inline: 3px 6px;
+    gap: 4px;
+  }
+  .map-tag[data-print-branch] button::before { width: 12px; height: 14px; }
+}
+
+/* Tiny impressions beside their owners open onto the same scenes in the cards. */
+.canvas .tree-print {
+  position: absolute;
+  width: 144px;
+  height: 80px;
+  margin: 0;
+}
+.canvas .tree-print.krasnoyarsk-print {width: 136px; height: 76px;}
+.tree-print > button {
+  height: 100%;
+  border: 2px solid #342d32;
+  box-shadow: 2px 3px 0 #3c2c3859;
+}
+.tree-print > button > svg {width: 100%; height: 100%;}
+.tree-print:is(:hover,:focus-within) > button {outline: 2px solid #ac3729; outline-offset: 2px;}
+.tree-print figcaption, .tree-print .sp-action, .tree-print .kp-command {display: none;}
+.canvas:is(.overview-scale,.following-thread) .tree-print {visibility: hidden;}
