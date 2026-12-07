@@ -5,7 +5,11 @@
   const panel = document.getElementById("panel-content");
   if (!panel || !Array.isArray(scenes) || !scenes.length) return;
 
-  const poster = "board-assets/galina-monday.webp";
+  const prints = {wedding: "board-assets/galina-monday.webp", letters: "board-assets/galina-airmail.webp", suitcases: "board-assets/galina-parcel.webp"};
+  const players = {wedding: window.GalinaWedding, letters: window.GalinaLetters, suitcases: window.GalinaLuggage};
+  const labels = {wedding: "ЗАГС", letters: "Письма", suitcases: "Дорога"};
+  let unmountCard;
+  let unmountSpread;
   const owners = new Set(scenes.flatMap(scene => scene.people || []));
   const personNames = new Map((window.KINSHIP_BOARD?.people || []).map(person => [person.id, person.name]));
   const dialog = document.createElement("dialog");
@@ -47,22 +51,53 @@
   function mountPoster() {
     const owner = location.hash.slice(1);
     const heading = panel.querySelector("h2");
-    if (!heading || !owners.has(owner) || panel.querySelector(".ga-entry")) return;
-    const portraitScene = scenes.findIndex(scene => scene.pictured?.includes(owner));
-    const start = portraitScene >= 0 ? portraitScene : scenes.findIndex(scene => scene.people?.includes(owner));
-    const firstPage = scenes[start];
-    const entry = button("ga-entry", "", () => openAlbum(entry, start));
-    entry.dataset.albumOwner = owner;
+    if (panel.querySelector(".ga-card-story")) return;
+    unmountCard?.();
+    unmountCard = undefined;
+    if (!heading || !owners.has(owner)) return;
+    const related = scenes.filter(scene => scene.people?.includes(owner));
+    const first = related.find(scene => scene.pictured?.includes(owner)) || related[0];
+    const choices = [first, ...related.filter(scene => scene !== first && players[scene.id])];
+    let current = first;
+    const card = el("section", "ga-card-story");
+    card.setAttribute("aria-label", "Истории из семейного альбома");
+    const stage = el("div", "ga-card-stage");
+    const selector = el("div", "ga-scene-choices");
+    selector.setAttribute("role", "group");
+    selector.setAttribute("aria-label", "Выбрать историю");
+    const switches = choices.map(scene => {
+      const control = button("ga-choice", labels[scene.id] || scene.title, () => select(scene));
+      selector.append(control);
+      return control;
+    });
+    const entry = button("ga-entry ga-book-link", "Развернуть альбом ↗", () => openAlbum(entry, scenes.indexOf(current)));
     entry.setAttribute("aria-haspopup", "dialog");
-    entry.setAttribute("aria-label", "Открыть альбом. " + firstPage.title);
-    const ink = el("span", "ga-entry-print");
-    const art = photo(poster, "");
-    art.loading = "lazy";
-    ink.append(art);
-    const label = el("span", "ga-entry-label");
-    label.append(el("strong", "", "Альбом Галины и Владимира"), el("span", "", firstPage.title + " ↗"));
-    entry.append(ink, label);
-    heading.after(entry);
+    const footer = el("div", "ga-card-footer");
+    const dateStamp = el("span", "ga-card-date");
+    footer.append(dateStamp, entry);
+    if (choices.length > 1) card.append(selector);
+    card.append(stage, footer);
+    heading.after(card);
+
+    function select(scene) {
+      current = scene;
+      unmountCard?.();
+      unmountCard = undefined;
+      stage.replaceChildren();
+      for (const [index, control] of switches.entries()) {
+        control.setAttribute("aria-pressed", String(choices[index] === scene));
+      }
+      dateStamp.textContent = scene.date || "";
+      entry.setAttribute("aria-label", "Развернуть альбом. " + scene.title);
+      if (players[scene.id]) {
+        unmountCard = players[scene.id].mount(stage, scene);
+      } else {
+        const portrait = button("ga-card-portrait", "", () => openAlbum(portrait, scenes.indexOf(scene)));
+        portrait.append(photo(scene.photo, ""), el("span", "", scene.title));
+        stage.append(portrait);
+      }
+    }
+    select(first);
   }
   const observer = new MutationObserver(mountPoster);
   observer.observe(panel, {childList:true});
@@ -78,7 +113,8 @@
   picture.setAttribute("aria-controls", "ga-story");
   const fig = el("figure", "ga-figure");
   const caption = el("figcaption", "ga-caption");
-  fig.append(picture, caption);
+  const interactive = el("div", "ga-interactive");
+  fig.append(picture, interactive, caption);
   left.append(fig);
   const right = el("article", "ga-paper-leaf");
   const date = el("p", "ga-date");
@@ -103,7 +139,7 @@
     const tab = button("ga-tab", "", () => turn(index));
     tab.setAttribute("aria-label", scene.title);
     tab.title = scene.title;
-    const im = photo(scene.photo, "");
+    const im = photo(prints[scene.id] || scene.photo, "");
     im.loading = "lazy";
     tab.append(im);
     thumbs.append(tab);
@@ -131,6 +167,15 @@
   function turn(index) {
     if (!scenes[index]) return;
     const scene = scenes[index];
+    unmountSpread?.();
+    unmountSpread = undefined;
+    interactive.replaceChildren();
+    const player = players[scene.id];
+    interactive.hidden = !player;
+    picture.hidden = Boolean(player);
+    dialog.classList.toggle("ga-staged", Boolean(player));
+    dialog.dataset.chapter = scene.id;
+    if (player) unmountSpread = player.mount(interactive, scene);
     active = index;
     dialog.dataset.ink = String(index % 3);
     dialog.classList.remove("ga-read");
@@ -164,7 +209,8 @@
     for (const id of scene.people || []) {
       const name = personNames.get(id);
       if (name && id !== location.hash.slice(1)) {
-        people.append(button("ga-person", name, () => { nextPerson = id; requestClose(); }));
+        const label = id === "P-0157" ? name + " (отец Владимира)" : id === "P-0159" ? name + " (брат Владимира)" : name;
+        people.append(button("ga-person", label, () => { nextPerson = id; requestClose(); }));
       }
     }
     if (people.childElementCount) people.prepend(el("p", "ga-people-label", "Участники рассказа"));
@@ -194,6 +240,8 @@
   }
   function dismiss() {
     if (!dialog.open) return;
+    unmountSpread?.();
+    unmountSpread = undefined;
     dialog.close();
     const id = nextPerson;
     nextPerson = null;
@@ -216,7 +264,7 @@
   dialog.addEventListener("keydown", event => {
     // Keep the board's own shortcuts behind the native dialog.
     event.stopPropagation();
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest(".ga-interactive") || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowRight") { event.preventDefault(); turn(active + 1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); turn(active - 1); }
   });
