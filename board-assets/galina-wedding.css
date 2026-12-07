@@ -96,6 +96,8 @@
   padding:.23rem .43rem;background:var(--gw-ink);color:#fff2d2;
   font:650 clamp(.66rem,1.7cqw,.85rem)/1.15 system-ui;opacity:0;pointer-events:none;
 }
+.gw-dot:first-of-type .gw-name {left:0;transform:none}
+.gw-dot:last-of-type .gw-name {left:auto;right:0;transform:none}
 .gw-notes {
   display:flex;align-items:flex-start;gap:.7rem;justify-content:space-between;min-height:3.7rem;
   padding:.7rem .9rem .8rem;border-top:3px solid #b34627; background:var(--gw-paper);
