@@ -95,6 +95,7 @@
   // A find can appear in several records. Its own link opens the first one, with the paper unfolded.
   const finds = new Map([
     ["forge", {ids:["P-0017","P-0015","shikhan-forge"], title:"Кузница Андрея", create:() => window.FamilyForge.create()}],
+    ["elena-press", {ids:["P-0011"], title:"Газетные вырезки", create:() => window.FamilySchoolPrint.createClippings()}],
     ["school", {ids:["P-0011"], title:"Школьный проект об английском чае", create:() => window.FamilySchoolPrint.create()}],
   ]);
   const irinaButton = document.getElementById("locate-irina");
@@ -1037,6 +1038,10 @@
       if (!find.ids.includes(id)) continue;
       const sheet = find.create(id);
       sheet.dataset.discovery = key;
+      if (key === "elena-press" && clues.has("student-trio")) {
+        const archive = button("Вырезки в семейном архиве ↗", "panel-action", event => navigate("student-trio", event.currentTarget));
+        sheet.append(archive);
+      }
       if (sheet.tagName === "DETAILS") sheet.open = unfolded === key || key === "forge";
       panelContent.append(sheet);
     }

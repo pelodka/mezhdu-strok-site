@@ -21,7 +21,11 @@
       owner: "P-0017", people: ["P-0017", "P-0015"]
     },
     {
-      kind: "school", key: "tea", tab: "Английский чай", title: "Английский чай в школьном проекте",
+      kind: "find", key: "elena-press", tab: "Трио на снимке", title: "Трио на газетной фотографии и другие вырезки",
+      owner: "P-0011", people: ["P-0011"]
+    },
+    {
+      kind: "school", key: "tea", tab: "Английский чай", title: "Английский чай в школьном проекте", image: "board-assets/tea-calm.webp",
       owner: "P-0011", people: ["P-0011"]
     }
   ];
