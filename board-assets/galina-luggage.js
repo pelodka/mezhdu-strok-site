@@ -111,7 +111,7 @@
       image.src = scene.photo;
       image.alt = "Альбомный портрет Елизаветы Лаврентьевны";
       image.decoding = "async";
-      portrait.append(image, element("figcaption", "gl-portrait-credit", "Елизавета Лаврентьевна, бабушка Антона. Отдельный альбомный портрет."));
+      portrait.append(image, element("figcaption", "gl-portrait-credit", "Елизавета Лаврентьевна Мязина, бабушка Антона."));
     }
     const opener = action("gl-untie");
     opener.setAttribute("aria-label", "Развязать узел и открыть маршрут переезда");

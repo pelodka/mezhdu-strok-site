@@ -183,7 +183,7 @@
     paint(0);
     window.FamilyPrintInteraction.bind(button, {
       statusHost,
-      result: "Подкова выкована. По семейному очерку, Андрей делал такие подковы в Шихане.",
+      result: "Подкова готова.",
       prepare() {
         art.closest(".forge-tap,.branch-woodcut")?.classList.add("forge-lit");
         setReplayLabel();
@@ -235,7 +235,7 @@
     sheet.className = "forge-print";
     sheet.innerHTML = `<summary>Кузница в Шихане</summary>
       <figure><button type="button" class="forge-tap"><span class="forge-prompt">Раздуть горн</span></button>
-        <figcaption>В Шихане Андрей ковал подковы и бороны для себя и односельчан. Его сын Пётр перенял ремесло, ремонтировал косилки и тракторы. У своего горна он иногда звал детей на помощь.</figcaption>
+        <figcaption>В Шихане дома Мязиных стояли вдоль Кинели. У Андрея была своя мастерская. Он ковал подковы и бороны для себя и для соседей. Сын Пётр научился у него кузнечному делу, чинил косилки и тракторы. Дома у Петра тоже был горн. Иногда он звал детей помочь.</figcaption>
       </figure>
       `;
     const button = sheet.querySelector(".forge-tap");

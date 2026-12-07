@@ -21,8 +21,6 @@
 .ga-story {padding:.3rem 0 .75rem;transform-origin:50% 0;animation:ga-proof .32s ease-out}
 .ga-story p {font:1.01rem/1.53 Georgia,"Times New Roman",serif;margin:.84rem 0;color:var(--ga-ink)}
 .ga-story .ga-credit {font:italic .81rem/1.45 Georgia,serif;color:#63483a}
-.ga-story .ga-research {font:.82rem/1.45 system-ui;padding:.7rem;border-left:3px solid var(--ga-red);background:#f0dfba}
-.ga-story .ga-research strong {display:block;margin-bottom:.22rem}
 .ga-resources,.ga-people {display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .75rem;margin-top:.75rem}
 .ga-resources a,.ga-person {max-width:100%;font:650 .78rem/1.45 system-ui;color:var(--ga-blue);text-underline-offset:3px}
 .ga-person {border:0;padding:.28rem 0;background:transparent;text-decoration:underline}

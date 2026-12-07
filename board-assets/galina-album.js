@@ -223,13 +223,8 @@
     for (const para of String(scene.testimony || "").split(/\n+/).filter(Boolean)) {
       story.append(el("p", "ga-quote", para));
     }
-    if (scene.research) {
-      const question = el("p", "ga-research");
-      question.append(el("strong", "", "Что проверить"), document.createTextNode(scene.research));
-      story.append(question);
-    }
     story.hidden = true;
-    pull.hidden = !scene.caption && !scene.testimony && !scene.research;
+    pull.hidden = !scene.caption && !scene.testimony;
     pull.setAttribute("aria-expanded", "false");
     pull.textContent = scene.caption || scene.testimony ? "Прочитать воспоминание ↗" : "Прочитать подпись ↗";
     resources.replaceChildren(link("Фотография крупнее ↗", scene.photo));

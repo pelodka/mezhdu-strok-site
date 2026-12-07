@@ -10,9 +10,8 @@
       author: "Антон Владимирович Марьясов",
       title: "День рождения",
       date: "1994 год",
-      quote: "когда мне было 14 лет кирилл был у меня на дне рождении",
-      context: "Антону исполнилось четырнадцать. Он помнит, что на праздник пришёл Кирилл, его брат по отцу. Сколько лет тогда было самому Кириллу, Антон не помнит.",
-      provenance: "Записано со слов Антона. В семейном архиве хранится пересказ его воспоминания.",
+      quote: "Когда мне было 14 лет, Кирилл был у меня на дне рождения",
+      context: "Кирилл — мой брат по отцу. Он старше моей сестры Тани. А вот сколько ему тогда было, я уже не помню.",
     },
     angren: {
       tab: "Галина",
@@ -21,10 +20,9 @@
       jump: "Перейти к словам Антона о четырнадцати годах",
       author: "Галина Алексеевна Марьясова, урождённая Мязина",
       title: "Поездка в Ангрен",
-      date: "Около 1971–1972 годов",
-      quote: "мне где то было лет 14",
-      context: "Галина приехала с родителями, Алексеем и Елизаветой, в Ангрен к деду Петру и бабушке Дуне. Она видела, как к бабушке приходили женщины, и попросила научить её помогать людям. Точный год поездки Галина не назвала.",
-      provenance: "Семейное свидетельство Галины. Антон прислал рассказ матери 30 ноября 2026 года. В записи сохранена её орфография.",
+      date: "Начало 1970-х",
+      quote: "Мне где-то было лет 14",
+      context: "Галина с родителями приехала в Ангрен к дедушке Петру и бабушке Дуне. К Дуне приходили женщины за помощью, и она читала над ними молитвы и заговоры. Галине тоже хотелось помогать людям, и она попросила бабушку научить её. Дуня ответила, что у внучки не получится.",
     }
   };
   const narrow = window.matchMedia("(max-width: 680px)");
@@ -110,7 +108,6 @@
 
     const voice = element("figure", "memory-voice");
     const quote = element("blockquote");
-    // Keep the speaker's spelling intact while marking the age shared by the accounts.
     const [before, after] = story.quote.split("14");
     const age = element("button", "memory-age", "14");
     age.type = "button";
@@ -132,7 +129,7 @@
     });
     const links = element("div", "memory-source-links");
     links.append(onTree);
-    source.append(element("p", "", story.provenance), links);
+    source.append(links);
     entry.append(head, voice, element("p", "memory-context", story.context), source);
     entries.set(key, entry);
     return entry;
@@ -160,7 +157,7 @@
     image.height = 1024;
     image.alt = "На красной половине плаката двое за столом и торт со свечами «14». На синей пассажир смотрит на горы из окна. Обе сцены соединяет большое число 14.";
     image.src = "board-assets/mne-tozhe-14.webp";
-    const intro = element("figcaption", "memory-intro", "Мать и сын вспоминают свои четырнадцать лет. Нажмите «14» в цитате, чтобы перейти к другому рассказу.");
+    const intro = element("figcaption", "memory-intro", "Нажмите на «14», чтобы перейти от одного рассказа к другому.");
     plate.append(image, intro);
     const voices = element("div", "memory-stories");
     const tabList = element("div", "memory-tabs");

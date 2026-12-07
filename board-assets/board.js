@@ -155,6 +155,16 @@
     };
     return labels[relation.type] || "Родственная связь";
   }
+  // Match current descriptive labels so a newly identified name appears automatically.
+  const pinNames = new Map([
+    ["Младшая сестра Виктора Мязина", "Имя неизвестно"],
+    ["Валентина, жена Виктора Мязина", "Валентина"],
+    ["Константин, сын Виктора Мязина", "Константин"],
+    ["Второй сын Виктора Мязина", "Имя неизвестно"],
+    ["Нина, дочь Василия Мязина", "Нина"],
+    ["Надежда, сестра Алексея Мязина", "Надежда"],
+    ["Карнаух, дед Пика", "Карнаух «Пика»"]
+  ]);
   function displayName(person) {
     return person.name.replace(/\s*\([^)]*\)\s*$/u, "").trim();
   }
@@ -220,6 +230,8 @@
     const person = people.get(item.id);
     const clue = clues.get(item.id);
     if (!person && !clue) return null;
+    const pinName = person && pinNames.get(person.name);
+    const pinPerson = pinName ? {...person, name: pinName} : person;
     const photo = person && item.style === "photo" && person.portrait;
     let className = "card ";
     className += person ? (photo ? "photo-card" : "person-card") : "sticky-card";
@@ -241,7 +253,7 @@
     card.style.setProperty("--y", item.y + "px");
     card.style.setProperty("--w", item.width + "px");
     card.style.setProperty("--tilt", item.tilt + "deg");
-    card.setAttribute("aria-label", person ? "Открыть карточку. " + person.name : "Открыть зацепку. " + clue.title + ". " + statusText(clue));
+    card.setAttribute("aria-label", pinPerson ? "Открыть карточку. " + pinPerson.name : "Открыть зацепку. " + clue.title + ". " + statusText(clue));
     card.setAttribute("aria-haspopup", "dialog");
     if (photo) card.append(photoElement(person));
     if (facsimiles[item.id]) {
@@ -261,7 +273,7 @@
         thumb.title = person.portrait.credit;
         copy.append(thumb);
       }
-      copy.append(printedName(person, "span", "card-title"));
+      copy.append(printedName(pinPerson, "span", "card-title"));
       if (item.style === "family") {
         const year = person.birth?.match(/\b\d{4}\b/u)?.[0];
         if (year) copy.append(element("span","family-year",year));

@@ -4,7 +4,7 @@
   const poster = "board-assets/galina-monday.webp";
   const portraits = [
     {name:"Елизавета Лаврентьевна Мязина", x:16, y:55, note:"Мать Галины. Стоит слева, в платье с крупным узором."},
-    {name:"Владимир Марьясов", x:35, y:46, note:"Жених. Антон назвал этот снимок свадебной фотографией своих родителей."},
+    {name:"Владимир Марьясов", x:35, y:46, note:"Жених. Стоит рядом с Галиной."},
     {name:"Галина Мязина", x:55, y:51, note:"Невеста с букетом. После свадьбы Галина стала Марьясовой."},
     {name:"Алексей Петрович Мязин", x:82, y:46, note:"Отец Галины. Стоит справа, в тёмном костюме."}
   ];
@@ -40,7 +40,7 @@
     street.append(image(poster, "", "gw-facade"));
     const aperture = element("div", "gw-aperture");
     const print = element("div", "gw-print");
-    print.append(image(scene.photo, "Свадебная фотография Галины и Владимира, переданная их сыном Антоном.", "gw-photo"));
+    print.append(image(scene.photo, "Галина с букетом рядом с Владимиром. Слева от молодых мать Галины, справа её отец.", "gw-photo"));
     aperture.append(print);
     aperture.setAttribute("aria-hidden", "true");
     const leaf = element("div", "gw-shutter");
