@@ -97,7 +97,7 @@
         <span class="kp-command"><span class="kp-rotor" aria-hidden="true">↻</span><span class="kp-action">Прокатать лист</span></span>
       </button>
       <figcaption class="kp-caption">
-        <span>По воспоминаниям семьи, Галина училась в Красноярском политехническом институте.</span>
+        <span>В газете КПИ имя студентки сокращено до инициала.</span>
         <span class="kp-reading"></span>
       </figcaption>`;
 
@@ -106,7 +106,7 @@
     const reading = figure.querySelector(".kp-reading");
     window.FamilyPrintInteraction.bind(button, {
       statusHost: figure,
-      result: 'На листе — «Г. Марьясова», группа ЭМ69-1. Вероятно, это Галина.',
+      result: 'На листе — «Г. Марьясова», группа ЭМ69-1. Полное имя студентки не установлено.',
       play(done) {
         if (!button.animate) { done(); return; }
         figure.classList.remove("kp-printed");
@@ -128,7 +128,7 @@
         if (reading.textContent) return;
         action.textContent = "Прокатать ещё раз";
         button.setAttribute("aria-label", "Прокатать газетный лист ещё раз");
-        reading.textContent = "6 февраля 1980 года в списке первокурсников группы ЭМ69-1 напечатано «Г. Марьясова». Вероятно, это Галина. В газете дан только инициал.";
+        reading.textContent = "6 февраля 1980 года в списке первокурсников группы ЭМ69-1 напечатано «Г. Марьясова». Полное имя студентки не установлено. В газете дан только инициал.";
       }
     });
     return figure;

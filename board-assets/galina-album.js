@@ -1,0 +1,244 @@
+(() => {
+  "use strict";
+
+  const scenes = window.GALINA_SCENES;
+  const panel = document.getElementById("panel-content");
+  if (!panel || !Array.isArray(scenes) || !scenes.length) return;
+
+  const poster = "board-assets/galina-monday.webp";
+  const owners = new Set(scenes.flatMap(scene => scene.people || []));
+  const personNames = new Map((window.KINSHIP_BOARD?.people || []).map(person => [person.id, person.name]));
+  const dialog = document.createElement("dialog");
+  dialog.className = "ga-dialog";
+  dialog.setAttribute("aria-labelledby", "ga-title");
+  let active = 0;
+  let opener;
+  let nextPerson;
+  let waitingForBack = false;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function button(className, label, onClick) {
+    const node = el("button", className, label);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  }
+  function photo(src, alt) {
+    const node = el("img");
+    node.src = src;
+    node.alt = alt;
+    node.decoding = "async";
+    return node;
+  }
+  function link(text, url) {
+    const node = el("a", "", text);
+    node.href = url;
+    node.target = "_blank";
+    node.rel = "noopener";
+    return node;
+  }
+
+  // The poster lives with the family cards. Opening a card alone never opens the album.
+  function mountPoster() {
+    const owner = location.hash.slice(1);
+    const heading = panel.querySelector("h2");
+    if (!heading || !owners.has(owner) || panel.querySelector(".ga-entry")) return;
+    const entry = button("ga-entry", "", () => openAlbum(entry));
+    entry.dataset.albumOwner = owner;
+    entry.setAttribute("aria-haspopup", "dialog");
+    entry.setAttribute("aria-label", "Открыть альбом Галины и Владимира");
+    const ink = el("span", "ga-entry-print");
+    const art = photo(poster, "");
+    art.loading = "lazy";
+    ink.append(art);
+    const label = el("span", "ga-entry-label");
+    label.append(el("strong", "", "Альбом Галины и Владимира"), el("span", "", "Раскрыть ↗"));
+    entry.append(ink, label);
+    heading.after(entry);
+  }
+  const observer = new MutationObserver(mountPoster);
+  observer.observe(panel, {childList:true});
+  mountPoster();
+
+  const bar = el("header", "ga-bar");
+  bar.append(el("span", "", "Альбом Галины и Владимира"));
+  const close = button("ga-close", "Закрыть ×", requestClose);
+  bar.append(close);
+  const spread = el("div", "ga-spread");
+  const left = el("div", "ga-photo-leaf");
+  const picture = button("ga-picture", "", reveal);
+  picture.setAttribute("aria-controls", "ga-story");
+  const fig = el("figure", "ga-figure");
+  const caption = el("figcaption", "ga-caption");
+  fig.append(picture, caption);
+  left.append(fig);
+  const right = el("article", "ga-paper-leaf");
+  const date = el("p", "ga-date");
+  const title = el("h2", "ga-title");
+  title.id = "ga-title";
+  const pull = button("ga-pull", "Прочитать воспоминание ↗", reveal);
+  pull.setAttribute("aria-controls", "ga-story");
+  const story = el("div", "ga-story");
+  story.id = "ga-story";
+  const resources = el("div", "ga-resources");
+  const people = el("div", "ga-people");
+  right.append(date, title, pull, story, resources, people);
+  spread.append(left, right);
+  const nav = el("nav", "ga-strip");
+  nav.setAttribute("aria-label", "Листы альбома");
+  const prev = button("ga-step", "←", () => turn(active - 1));
+  const next = button("ga-step", "→", () => turn(active + 1));
+  prev.setAttribute("aria-label", "Предыдущая фотография");
+  next.setAttribute("aria-label", "Следующая фотография");
+  const thumbs = el("div", "ga-thumbs");
+  const tabs = scenes.map((scene, index) => {
+    const tab = button("ga-tab", "", () => turn(index));
+    tab.setAttribute("aria-label", scene.title);
+    tab.title = scene.title;
+    const im = photo(scene.photo, "");
+    im.loading = "lazy";
+    tab.append(im);
+    thumbs.append(tab);
+    return tab;
+  });
+  nav.append(prev, thumbs, next);
+  const announce = el("div", "ga-sr");
+  announce.setAttribute("role", "status");
+  const wrap = el("div", "ga-book");
+  wrap.append(bar, spread, nav, announce);
+  dialog.append(wrap);
+  document.body.append(dialog);
+
+  function openAlbum(trigger, index = 0) {
+    if (dialog.open) return;
+    opener = trigger;
+    history.pushState({...history.state, familyAlbum:scenes[index].id}, "", location.href);
+    show(index);
+  }
+  function show(index) {
+    if (!dialog.open) dialog.showModal();
+    turn(index);
+    close.focus({preventScroll:true});
+  }
+  function turn(index) {
+    if (!scenes[index]) return;
+    const scene = scenes[index];
+    active = index;
+    dialog.dataset.ink = String(index % 3);
+    dialog.classList.remove("ga-read");
+    const pictured = (scene.pictured || []).map(id => personNames.get(id)).filter(Boolean);
+    const frame = photo(scene.photo, scene.alt || (pictured.length ? "На фотографии: " + pictured.join(", ") : "Снимок из семейного альбома"));
+    picture.replaceChildren(frame);
+    picture.setAttribute("aria-label", scene.caption || scene.testimony ? "Открыть воспоминание — " + scene.title : "Открыть фотографию крупнее");
+    picture.setAttribute("aria-expanded", "false");
+    caption.textContent = scene.credit || "";
+    date.textContent = scene.date || "";
+    date.hidden = !scene.date;
+    title.textContent = scene.title;
+    story.replaceChildren();
+    if (scene.caption) story.append(el("p", "", scene.caption));
+    for (const para of String(scene.testimony || "").split(/\n+/).filter(Boolean)) {
+      story.append(el("p", "ga-quote", para));
+    }
+    if (scene.research) {
+      const question = el("p", "ga-research");
+      question.append(el("strong", "", "Что проверить"), document.createTextNode(scene.research));
+      story.append(question);
+    }
+    story.hidden = true;
+    pull.hidden = !scene.caption && !scene.testimony && !scene.research;
+    pull.setAttribute("aria-expanded", "false");
+    pull.textContent = scene.caption || scene.testimony ? "Прочитать воспоминание ↗" : "Прочитать подпись ↗";
+    resources.replaceChildren(link("Фотография крупнее ↗", scene.photo));
+    if (scene.sourceUrl) resources.append(link("Источник снимка ↗", scene.sourceUrl));
+    if (scene.testimonyUrl) resources.append(link("Источник рассказа ↗", scene.testimonyUrl));
+    people.replaceChildren();
+    for (const id of scene.people || []) {
+      const name = personNames.get(id);
+      if (name && id !== location.hash.slice(1)) {
+        people.append(button("ga-person", name, () => { nextPerson = id; requestClose(); }));
+      }
+    }
+    if (people.childElementCount) people.prepend(el("p", "ga-people-label", "Участники рассказа"));
+    prev.disabled = index === 0;
+    next.disabled = index === scenes.length - 1;
+    tabs.forEach((tab, i) => {
+      if (index === i) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
+    });
+    if (history.state?.familyAlbum && history.state.familyAlbum !== scene.id) {
+      history.replaceState({...history.state, familyAlbum:scene.id}, "", location.href);
+    }
+    announce.textContent = scene.title + ". Фотография " + (index + 1) + " из " + scenes.length;
+  }
+  function reveal() {
+    if (pull.hidden) { resources.querySelector("a").click(); return; }
+    const opened = story.hidden;
+    story.hidden = !opened;
+    dialog.classList.toggle("ga-read", opened);
+    pull.setAttribute("aria-expanded", String(opened));
+    picture.setAttribute("aria-expanded", String(opened));
+    picture.setAttribute("aria-label", (opened ? "Свернуть текст — " : "Раскрыть текст — ") + scenes[active].title);
+    pull.textContent = opened ? "Свернуть текст ↑" : (scenes[active].caption || scenes[active].testimony) ? "Прочитать воспоминание ↗" : "Прочитать подпись ↗";
+    if (opened && matchMedia("(max-width: 680px)").matches) {
+      pull.scrollIntoView({block:"nearest", behavior:"instant"});
+    }
+  }
+  function dismiss() {
+    if (!dialog.open) return;
+    dialog.close();
+    const id = nextPerson;
+    nextPerson = null;
+    requestAnimationFrame(() => {
+      if (id) {
+        const tile = document.querySelector('#cards [data-id="' + CSS.escape(id) + '"]');
+        if (tile) tile.click();
+        else location.hash = id;
+      } else if (opener?.isConnected) opener.focus({preventScroll:true});
+      else panel.querySelector(".ga-entry")?.focus({preventScroll:true});
+    });
+  }
+  function requestClose() {
+    if (waitingForBack) return;
+    if (history.state?.familyAlbum) { waitingForBack = true; history.back(); }
+    else dismiss();
+  }
+  dialog.addEventListener("cancel", event => { event.preventDefault(); requestClose(); });
+  dialog.addEventListener("click", event => { if (event.target === dialog) requestClose(); });
+  dialog.addEventListener("keydown", event => {
+    // Keep the board's own shortcuts behind the native dialog.
+    event.stopPropagation();
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowRight") { event.preventDefault(); turn(active + 1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); turn(active - 1); }
+  });
+  // A shared link explicitly selects a spread. Remove the launch parameter so Back returns to the person.
+  function openLinkedSpread() {
+    const url = new URL(location.href);
+    const id = url.searchParams.get("album");
+    const index = scenes.findIndex(scene => scene.id === id);
+    if (index < 0 || !owners.has(location.hash.slice(1))) return;
+    mountPoster();
+    const trigger = panel.querySelector(".ga-entry");
+    if (!trigger) return;
+    url.searchParams.delete("album");
+    history.replaceState(history.state, "", url);
+    openAlbum(trigger, index);
+  }
+  if (document.readyState === "loading" || !panel.querySelector("h2")) {
+    window.addEventListener("DOMContentLoaded", openLinkedSpread, {once:true});
+  } else openLinkedSpread();
+  window.addEventListener("popstate", () => {
+    waitingForBack = false;
+    const index = scenes.findIndex(scene => scene.id === history.state?.familyAlbum);
+    if (index >= 0 && owners.has(location.hash.slice(1))) {
+      opener = panel.querySelector(".ga-entry");
+      show(index);
+    } else dismiss();
+  });
+})();
