@@ -141,3 +141,144 @@
     choose(catalog, toolbar);
   }
 })();
+
+/* Anton's recollection is a two-page spread. Both people in the story open
+   this same reader, including when a card is reached through a shared link. */
+(() => {
+  "use strict";
+  const story = window.FamilyStoryCatalog.find(item => item.key === "philosophy");
+  const panel = document.getElementById("panel-content");
+  if (!story || !panel) return;
+  const pages = [
+    "Я на втором курсе. Живу у бабушки. Утром у меня пересдача по философии. Я в ней профан, ничего не понимаю. Готовлюсь к пересдаче и засыпаю.",
+    "А бабушка продолжает читать мне учебник вслух, пока я сплю. Может, хоть так усвоится."
+  ];
+  let reader, turn, words, stage, returnTo;
+
+  function element(tag, css, text) {
+    const child = document.createElement(tag);
+    if (css) child.className = css;
+    if (text) child.textContent = text;
+    return child;
+  }
+  function photo(alt) {
+    const image = element("img");
+    image.src = story.image;
+    image.alt = alt;
+    image.decoding = "async";
+    return image;
+  }
+  function page(index) {
+    stage.dataset.leaf = String(index);
+    words.textContent = pages[index];
+    turn.textContent = index ? "Перечитать ↶" : "Закрыть глаза";
+  }
+
+  function nightIllustration() {
+    const art = element("span", "philosophy-art");
+    art.append(photo("Иллюстрация к воспоминанию. Бабушка читает, пока Антон спит."));
+    const shade = element("span", "philosophy-eyelids");
+    shade.setAttribute("aria-hidden", "true");
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "philosophy-voice");
+    svg.setAttribute("viewBox", "0 0 1000 650");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    // Broken strokes suggest type leaving the book without inventing a
+    // passage or putting words in Elizabeth's mouth.
+    const defs = document.createElementNS(ns, "defs");
+    const curve = document.createElementNS(ns, "path");
+    curve.id = "philosophy-voice-line";
+    curve.setAttribute("d", "M317 462 C402 449 436 353 468 237 S566 68 675 112 S755 296 842 300");
+    curve.setAttribute("pathLength", "100");
+    defs.append(curve);
+    svg.append(defs);
+    for (const [i, dash] of ["1.7 1 .7 .9 2.6 1.2", ".4 1.2 1.5 .6 2 1.5"].entries()) {
+      const line = document.createElementNS(ns, "use");
+      line.setAttribute("href", "#philosophy-voice-line");
+      line.setAttribute("stroke-dasharray", dash);
+      line.setAttribute("transform", "translate(0 " + (i * 7) + ")");
+      svg.append(line);
+    }
+    art.append(shade, svg);
+    return art;
+  }
+
+  function buildReader() {
+    reader = element("dialog", "philosophy-reader");
+    reader.id = "philosophy-reader";
+    reader.setAttribute("aria-labelledby", "philosophy-title");
+    const header = element("header", "philosophy-head");
+    header.append(element("span", "", "Антон Марьясов · 1998"));
+    const close = element("button", "philosophy-close", "Закрыть ×");
+    close.type = "button";
+    close.addEventListener("click", () => reader.close());
+    header.append(close);
+    stage = element("div", "philosophy-spread");
+    const plate = element("button", "philosophy-plate");
+    plate.type = "button";
+    plate.setAttribute("aria-controls", "philosophy-passage");
+    plate.setAttribute("aria-labelledby", "philosophy-turn");
+    plate.append(nightIllustration());
+    turn = element("span", "philosophy-turn");
+    turn.id = "philosophy-turn";
+    plate.append(turn);
+    plate.addEventListener("click", () => page(stage.dataset.leaf === "0" ? 1 : 0));
+    const leaf = element("div", "philosophy-leaf");
+    const title = element("h2", "", story.title);
+    title.id = "philosophy-title";
+    words = element("p", "philosophy-passage");
+    words.id = "philosophy-passage";
+    words.setAttribute("aria-live", "polite");
+    words.setAttribute("aria-atomic", "true");
+    leaf.append(title, words);
+    stage.append(plate, leaf);
+    reader.append(header, stage);
+    document.body.append(reader);
+    reader.addEventListener("close", () => {
+      if (returnTo?.isConnected) returnTo.focus({preventScroll:true});
+    });
+    let onBackdrop;
+    reader.addEventListener("pointerdown", event => { onBackdrop = event.target === reader; });
+    reader.addEventListener("click", event => { if (onBackdrop && event.target === reader) reader.close(); });
+  }
+  function open(trigger) {
+    if (!reader) buildReader();
+    if (reader.open) return;
+    returnTo = trigger;
+    page(0);
+    reader.showModal();
+    reader.scrollTop = 0;
+    stage.querySelector("button").focus({preventScroll:true});
+  }
+  function mountCard() {
+    if (!story.people.includes(location.hash.slice(1)) || panel.querySelector(".philosophy-card")) return;
+    const actions = panel.querySelector(".person-actions");
+    if (!actions) return;
+    const entry = element("button", "philosophy-card");
+    entry.type = "button";
+    entry.setAttribute("aria-haspopup", "dialog");
+    const copy = element("span");
+    copy.append(element("small", "", "Антон вспоминает · 1998"), element("strong", "", story.title));
+    entry.append(photo(""), copy, element("span", "philosophy-arrow", "↗"));
+    entry.addEventListener("click", () => open(entry));
+    actions.before(entry);
+  }
+  new MutationObserver(mountCard).observe(panel, {childList:true});
+  mountCard();
+  window.addEventListener("family:read-memory", event => {
+    if (event.detail?.key === story.key) open(event.detail.trigger);
+  });
+  function openLinkedStory() {
+    const url = new URL(location.href);
+    if (url.searchParams.get("memory") !== story.key) return;
+    open(panel.querySelector(".philosophy-card") || document.getElementById("open-stories"));
+    url.searchParams.delete("memory");
+    try { history.replaceState(history.state, "", url); }
+    catch (error) { if (error.name !== "SecurityError") throw error; }
+  }
+  if (document.readyState === "complete") openLinkedStory();
+  else window.addEventListener("DOMContentLoaded", openLinkedStory, {once:true});
+  window.addEventListener("popstate", () => { if (reader?.open) reader.close(); });
+})();

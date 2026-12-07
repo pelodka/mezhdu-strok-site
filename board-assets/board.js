@@ -1253,7 +1253,7 @@
   window.addEventListener("pointerup",pointerEnd);window.addEventListener("pointercancel",pointerEnd);
   viewport.addEventListener("click",event=>{if(suppressClick&&event.detail){event.preventDefault();event.stopPropagation();suppressClick=false;}},true);
   renderWall();
-  refreshOverview = window.setupOverviewLabels({host:document.getElementById("map-labels"),viewport,renderedNodes,state,navigate});
+  refreshOverview = window.setupOverviewLabels({host:document.getElementById("map-labels"),viewport,renderedNodes,people,state,navigate});
   function routeToPerson(target) {
     const first = familyIds[0], parents = new Map([[first,null]]), queue = [first];
     for (const current of queue) {

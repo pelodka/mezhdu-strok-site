@@ -13,6 +13,10 @@
       owner: "P-0016", people: ["P-0016", "P-0015", "P-0005", "P-0010", "P-0003"]
     },
     {
+      kind: "memory", key: "philosophy", tab: "Пока я спал", title: "Пока я спал",
+      owner: "P-0003", people: ["P-0003", "P-0001"], image: "board-assets/philosophy-1998.webp"
+    },
+    {
       kind: "find", key: "forge", title: "Кузница в Шихане",
       owner: "P-0017", people: ["P-0017", "P-0015"]
     },

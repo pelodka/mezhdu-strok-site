@@ -1,6 +1,6 @@
 "use strict";
 
-window.setupOverviewLabels = function ({host, viewport, renderedNodes, state, navigate}) {
+window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, state, navigate}) {
   // The first visible family member is the tack for the label and its actual
   // navigation target. At other zoom levels the original cards take over.
   const branches = [
@@ -16,21 +16,40 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, state, na
     ["Плоховы", ["P-0087","P-0089"], "below"],
     ["Фомичевы", ["P-0023","P-0098"], "left"]
   ];
-  const tags = branches.map(([label, ids, direction]) => {
+  // Album portraits stay readable in screen coordinates even when a whole
+  // generation fits under a fingertip. The thread lands on the person's pin.
+  const album = [
+    ["P-0003", "Елизавета", "above"], ["P-0010", "Алексей", "below"],
+    ["P-0005", "Галина", "above"], ["P-0006", "Владимир", "below"]
+  ];
+  const portraits = album.flatMap(([id, label, direction]) => {
+    const person = people.get(id);
+    return person?.portrait ? [[label, [id], direction, person]] : [];
+  });
+  const tags = [...branches, ...portraits].map(([label, ids, direction, person]) => {
     const tag = document.createElement("span");
     const button = document.createElement("button");
     const thread = document.createElement("i"), tack = document.createElement("i");
     tag.className = "map-tag";
     button.type = "button";
     button.textContent = label;
+    if (person) {
+      tag.classList.add("map-album-portrait");
+      const image = document.createElement("img");
+      image.src = person.portrait.src;
+      image.alt = "";
+      image.draggable = false;
+      button.prepend(image);
+      button.setAttribute("aria-label", "Открыть карточку. " + person.name);
+    }
     thread.className = "map-tag-thread";
     tack.className = "map-tag-tack";
     thread.setAttribute("aria-hidden", "true");
     tack.setAttribute("aria-hidden", "true");
-    button.addEventListener("click", () => navigate("pin-" + button.dataset.person));
+    button.addEventListener("click", () => navigate(person ? person.id : "pin-" + button.dataset.person, button));
     tag.append(thread, tack, button);
     host.append(tag);
-    return {ids, direction, tag, button, thread, tack};
+    return {ids, direction, tag, button, thread, tack, portrait: Boolean(person)};
   });
   host.hidden = true;
   host.setAttribute("role", "group");
@@ -63,12 +82,13 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, state, na
         break;
       }
     }
+    visible.sort((a, b) => Number(b.t.portrait) - Number(a.t.portrait));
     const occupied = [], shown = new Set();
     for (const {t, id, x, y, w, h} of visible) {
       if (w > right-left || h > bottom-top) continue;
       const candidates = [];
       const directions = [t.direction, ...["above","below","left","right"].filter(d => d !== t.direction)];
-      for (const gap of compact ? [9,25,43] : [13,31,54,74]) {
+      for (const gap of compact ? [9,25,46,75,108,148,189] : [13,31,54,74,108,146]) {
         directions.forEach((dir, rank) => {
           const horizontal = dir === "left" || dir === "right";
           const rawX = horizontal ? (dir === "left" ? x-w-gap : x+gap) : x-w/2;

@@ -452,6 +452,55 @@
   .map-tag[data-print-branch] button::before { width: 13px; }
 }
 
+/* Portraits occupy the pin itself at fit-to-tree scale. Keep the dimensions
+   of the underlying cards so the thread endpoints do not shift on zoom. */
+.canvas.overview-scale .card:is(.has-portrait-thumb,.photo-card) :is(.card-copy,.image-area) {
+  position: static;
+}
+.canvas.overview-scale .card:is(.has-portrait-thumb,.photo-card) :is(.portrait-thumb,.image-area img) {
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 4px solid var(--stock);
+  border-bottom-color: var(--press-ink);
+  object-fit: cover;
+  object-position: center 36%;
+  transform: none;
+  filter: none;
+}
+.board-frame:has(.overview-scale) .map-tag.map-album-portrait button {
+  display: grid;
+  grid-template-rows: 42px auto;
+  justify-items: center;
+  gap: 1px;
+  min-width: 48px;
+  padding: 2px 2px 3px;
+  background: var(--stock);
+  color: var(--print-black);
+  font: 750 11px/1.1 var(--sans);
+  box-shadow: -2px 2px var(--branch-ink);
+}
+.map-tag.map-album-portrait button::before { display: none; }
+.map-album-portrait img {
+  width: 100%;
+  max-width: 54px;
+  height: 42px;
+  object-fit: cover;
+  object-position: center 34%;
+}
+@media (max-width: 520px) {
+  .board-frame:has(.overview-scale) .map-tag.map-album-portrait button {
+    grid-template-rows: 35px auto;
+    min-width: 43px;
+  }
+  .map-album-portrait img { height: 35px; max-width: 45px; }
+}
+
 /* The same proof mark accompanies an archived entry in the history and in a
    person's related materials. Opening it uncovers the readable explanation. */
 .detail-panel .related-list [data-evidence-state="Ruled out"],
