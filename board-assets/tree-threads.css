@@ -19,6 +19,7 @@
 #canvas #threads marker .arrow-cut {fill:context-stroke;stroke:none;filter:none;}
 #canvas #threads marker .open-cut {fill:var(--print-paper);stroke:context-stroke;stroke-width:2;filter:none;}
 #canvas #threads .kin-spouse {stroke:var(--thread-marriage);stroke-width:2.35;opacity:1;}
+#canvas #threads .kin-cousin {visibility:visible;}
 #canvas #threads .kin-secondary {
   stroke:var(--thread-relative);stroke-width:2.1;stroke-dasharray:8 3 1.8 3;
 }

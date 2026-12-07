@@ -3,7 +3,8 @@
 window.KinshipLayout = (() => {
   const levels = new Map([
     ["parent-of", 1], ["grandmother-of", 2], ["grandfather-of", 2],
-    ["stepfather-of", 1], ["spouse-of", 0], ["sibling-of", 0], ["half-sibling-of", 0]
+    ["stepfather-of", 1], ["spouse-of", 0], ["sibling-of", 0], ["half-sibling-of", 0],
+    ["second-cousin-of", 0]
   ]);
   const accepted = new Set(["single-source", "corroborated", "strongly-corroborated"]);
   const pitchX = 280, pitchY = 360, cardWidth = 230, cardHeight = 230;
@@ -141,6 +142,19 @@ window.KinshipLayout = (() => {
             for (const id of direct) lineageGoals.set(id, side * direct.length / 2);
           }
         }
+        // A cousin may be documented without a named parent. Set the card on
+        // its family's side of the row without introducing any connecting line.
+        const nearbyNames = new Map();
+        for (const [level, members] of ordered) {
+          const older = layers.get(level - 1) || [];
+          for (const id of members) {
+            if (parents.has(id) || !adjacent.get(id).some(edge => edge.type === "second-cousin-of")) continue;
+            const surname = people.get(id).surname;
+            if (!surname) continue;
+            const nearby = older.filter(other => people.get(other).surname === surname && side(other) === side(id));
+            if (nearby.length) nearbyNames.set(id,nearby);
+          }
+        }
         const unitRows = ordered.map(([level, members]) => {
           const units = coupleUnits(members, adjacentPairs).map((chain, order) => {
             const zone = Math.sign(chain.reduce((sum, id) => sum + side(id), 0));
@@ -167,6 +181,11 @@ window.KinshipLayout = (() => {
                   const importance = edge.type === "parent-of" ? 4 : edge.type === "spouse-of" ? 3 : 0.65;
                   sum += x.get(edge.id) * importance;
                   weight += importance;
+                }
+                const nearby = nearbyNames.get(id);
+                if (nearby) {
+                  sum += 4 * nearby.reduce((s, other) => s + x.get(other), 0) / nearby.length;
+                  weight += 4;
                 }
                 let target = weight ? sum / weight : x.get(id);
                 if (lineageGoals.has(id)) target = lineageGoals.get(id) + target * 0.075;
@@ -219,7 +238,7 @@ window.KinshipLayout = (() => {
       let start = (cardWidth - span) / 2;
       for (const c of detached) {
         const w = c.right - c.left;
-        move(c, start - c.left, components[0].bottom + pitchY);
+        move(c, start - c.left, components[0].bottom + pitchY - cardHeight);
         start += w + 135;
       }
     }

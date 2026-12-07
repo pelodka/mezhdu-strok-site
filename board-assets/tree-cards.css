@@ -300,6 +300,11 @@
   box-shadow: -2px 2px 0 var(--branch-ink);
   font: 850 14px/1.1 var(--print-display, "Arial Black", Arial, sans-serif);
 }
+.board-frame:has(.overview-scale) .map-story-people button {
+  max-width: 14em;
+  white-space: normal;
+  text-align: left;
+}
 .map-tag[data-print-branch] button::before {
   width: 19px;
   clip-path: polygon(0 0,100% 0,67% 100%,0 100%);

@@ -1,10 +1,11 @@
 "use strict";
 
-window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, state, navigate}) {
+window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, state, navigate, kovalchukIds}) {
   // The first visible family member is the tack for the label and its actual
   // navigation target. At other zoom levels the original cards take over.
   const branches = [
     ["Антон и Ирина", ["P-0001", "P-0002"], "below"],
+    ["Ковальчуки", kovalchukIds, "below"],
     ["Мязины", ["P-0014", "P-0015", "P-0010"], "below"],
     ["Колодкины", ["P-0091", "P-0012", "P-0100"], "below"],
     ["Нестеренко", ["P-0156", "P-0135", "P-0009"], "above"],
@@ -16,6 +17,11 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, s
     ["Плоховы", ["P-0087","P-0089"], "below"],
     ["Фомичевы", ["P-0023","P-0098"], "left"]
   ];
+  const storyPeople = [...people.keys()].filter(id => {
+    const component = renderedNodes.get(id)?.dataset.component;
+    return component != null && component !== "0";
+  });
+  if (storyPeople.length) branches.push(["Из семейных рассказов и схем", storyPeople, "below"]);
   // Album portraits stay readable in screen coordinates even when a whole
   // generation fits under a fingertip. The thread lands on the person's pin.
   const album = [
@@ -31,6 +37,7 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, s
     const button = document.createElement("button");
     const thread = document.createElement("i"), tack = document.createElement("i");
     tag.className = "map-tag";
+    if (ids === storyPeople) tag.classList.add("map-story-people");
     button.type = "button";
     button.textContent = label;
     if (person) {
@@ -53,7 +60,7 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, s
   });
   host.hidden = true;
   host.setAttribute("role", "group");
-  host.setAttribute("aria-label", "Семейные ветви на общем виде");
+  host.setAttribute("aria-label", "Люди и семейные ветви на общем виде");
   const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
   const overlap = (a, b) => a.x < b.x+b.w+5 && b.x < a.x+a.w+5 && a.y < b.y+b.h+5 && b.y < a.y+a.h+5;
   let pending = false;

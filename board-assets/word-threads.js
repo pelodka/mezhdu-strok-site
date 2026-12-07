@@ -68,7 +68,7 @@
   };
   const relationNames = {
     "parent-of":"Родитель и ребёнок","spouse-of":"Супруги","sibling-of":"Братья и сёстры",
-    "half-sibling-of":"Общий родитель","grandmother-of":"Бабушка","grandfather-of":"Дед","stepfather-of":"Отчим"
+    "half-sibling-of":"Общий родитель","second-cousin-of":"Троюродное родство","grandmother-of":"Бабушка","grandfather-of":"Дед","stepfather-of":"Отчим"
   };
   function make({canvas,linksLayer,people,relationships,renderedNodes}) {
     const plate = svg("svg"), defs = svg("defs"), print = svg("g");

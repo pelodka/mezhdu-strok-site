@@ -36,6 +36,8 @@
   const baseWidth = 1960;
   const baseHeight = 1070;
   const familyIds = ["P-0001","P-0002","P-0084","P-0085"];
+  const chartPeople = new Set(data.people.filter(person => person.onIrinaChart).map(person => person.id));
+  const kovalchukIds = [...chartPeople].filter(id => people.get(id).surname === "Ковальчук");
   // Ink follows the nearest labelled branch on the registered tree. People outside
   // those connected families keep the archive ink. No new kinship edges are drawn.
   const branchInks = assignBranchInks();
@@ -44,7 +46,7 @@
     const groups = [...antonBranches,
       {ink:"kolodkin", ids:["P-0012","P-0091","P-0100","P-0101","P-0011","P-0102"]},
       {ink:"shishov", ids:["P-0004","P-0024","P-0026","P-0061"]},
-      {ink:"smirnov", ids:["P-0025","P-0028","P-0038"]},
+      {ink:"smirnov", ids:["P-0025","P-0028","P-0038",...kovalchukIds]},
       {ink:"korenkov", ids:["P-0086"]},
       {ink:"plokhov", ids:["P-0087","P-0088"]}
     ];
@@ -101,7 +103,6 @@
   const irinaButton = document.getElementById("locate-irina");
   const sectionSelect = document.getElementById("irina-sections");
   const directAncestors = new Map();
-  const chartPeople = new Set(data.people.filter(person => person.onIrinaChart).map(person => person.id));
   const irinaGroups = [];
   const state = {scale:1, worldWidth:baseWidth, worldHeight:baseHeight, view:"home", materials:false, indexQuery:"", group:[], groupIndex:0, branchTitle:"", highlighted:new Set()};
   const renderedNodes = new Map();
@@ -152,7 +153,8 @@
       "parent-of": outward ? "Ребёнок" : "Родитель",
       "grandmother-of": outward ? "Внук или внучка" : "Бабушка",
       "grandfather-of": outward ? "Внук или внучка" : "Дед",
-      "spouse-of": "Супруги", "sibling-of": "Брат или сестра", "half-sibling-of": "Общий родитель"
+      "spouse-of": "Супруги", "sibling-of": "Брат или сестра", "half-sibling-of": "Общий родитель",
+      "second-cousin-of": "Троюродное родство"
     };
     return labels[relation.type] || "Родственная связь";
   }
@@ -487,9 +489,13 @@
       for (const c of childrenHere) draw(route({x:c.x,y},c),from,[c.id],"family-thread kin-parent");
     }
 
+    const relationStyles = {
+      "spouse-of": "family-thread kin-spouse",
+      "second-cousin-of": "family-thread kin-secondary kin-cousin"
+    };
     for (const r of relationships) {
       if (r.type === "parent-of") continue;
-      const kind = r.type === "spouse-of" ? "family-thread kin-spouse" : "family-thread kin-secondary";
+      const kind = relationStyles[r.type] || "family-thread kin-secondary";
       connect(boxes.get(r.from),boxes.get(r.to),kind);
     }
     for (const clue of data.clues) {
@@ -603,6 +609,8 @@
     // Side branches form connected families after the direct line is set aside.
     // A source can also show names whose link to the direct line remains unresolved.
     const remaining = new Set([...chartPeople].filter(id => !familyIds.includes(id) && !directAncestors.has(id)));
+    const kovalchuks = kovalchukIds.filter(id => remaining.delete(id));
+    if (kovalchuks.length) irinaGroups.push({title:"Ковальчуки", ids:kovalchuks});
     const smallerFamilies = [];
     const unlinked = [];
     for (const first of remaining) {
@@ -688,7 +696,7 @@
       card.dataset.component = place.component;
     }
     const unplaced = treeBounds.components.find(component => !component.connectedToFamily);
-    if (unplaced) addStrip("Родство с основной семьёй уточняется",unplaced.left,unplaced.top-48,"district");
+    if (unplaced) addStrip("Из семейных рассказов и схем",unplaced.left,unplaced.top-48,"district");
     const documents = data.clues.filter(clue => !archived.has(clue.id) && clue.status !== "Open question");
     const left = Math.min(...familyIds.map(id => treeBounds.positions.get(id).x));
     const perRow = Math.max(1,Math.min(7,Math.floor((state.worldWidth-left-50)/250)));
@@ -1268,7 +1276,7 @@
   window.addEventListener("pointerup",pointerEnd);window.addEventListener("pointercancel",pointerEnd);
   viewport.addEventListener("click",event=>{if(suppressClick&&event.detail){event.preventDefault();event.stopPropagation();suppressClick=false;}},true);
   renderWall();
-  refreshOverview = window.setupOverviewLabels({host:document.getElementById("map-labels"),viewport,renderedNodes,people,state,navigate});
+  refreshOverview = window.setupOverviewLabels({host:document.getElementById("map-labels"),viewport,renderedNodes,people,state,navigate,kovalchukIds});
   function routeToPerson(target) {
     const first = familyIds[0], parents = new Map([[first,null]]), queue = [first];
     for (const current of queue) {
