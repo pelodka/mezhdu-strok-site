@@ -47,6 +47,33 @@
     return node;
   }
 
+  function mountPortraitPicker(figure, owner) {
+    const extras = scenes.filter(scene => scene.additionalPortraitOf === owner);
+    const view = figure?.querySelector(".portrait-view");
+    if (!extras.length || !view) return;
+    const image = view.querySelector("img");
+    const credit = figure.querySelector(".portrait-credit");
+    const choices = [
+      {src:image.src, url:view.href, alt:image.alt, credit:credit.textContent, title:"Первый портрет"},
+      ...extras.map(scene => ({src:scene.photo, url:scene.photo, alt:scene.alt, credit:scene.credit, title:"Второй портрет"}))
+    ];
+    const picker = el("div", "portrait-picker");
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "Портреты Галины в 20 лет");
+    for (const [index, item] of choices.entries()) {
+      const choice = button("portrait-choice", item.title, () => {
+        image.src = item.src;
+        image.alt = item.alt;
+        view.href = item.url;
+        credit.textContent = item.credit;
+        for (const tab of picker.children) tab.setAttribute("aria-pressed", String(tab === choice));
+      });
+      choice.setAttribute("aria-pressed", String(index === 0));
+      picker.append(choice);
+    }
+    figure.querySelector("figcaption").append(picker);
+  }
+
   // The poster lives with the family cards. Opening a card alone never opens the album.
   function mountPoster() {
     const owner = location.hash.slice(1);
@@ -77,7 +104,10 @@
     footer.append(dateStamp, entry);
     if (choices.length > 1) card.append(selector);
     card.append(stage, footer);
-    heading.after(card);
+    const imprint = panel.querySelector(".person-imprint");
+    const figure = imprint?.querySelector(".detail-photo");
+    mountPortraitPicker(figure, owner);
+    (figure ? imprint : heading).after(card);
 
     function select(scene) {
       current = scene;

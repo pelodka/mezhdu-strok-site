@@ -183,9 +183,20 @@
     const image = element("img");
     image.src = portrait.src;
     image.alt = portrait.alt;
-    wrapper.append(image);
-    const caption = element(isDetail ? "figcaption" : "span", isDetail ? "" : "image-note",
-      isDetail ? portrait.credit : portrait.label || "Семейный архив");
+    const original = portrait.albumImage || portrait.fullImage;
+    if (isDetail && original) {
+      const view = element("a", "portrait-view");
+      view.href = original;
+      view.target = "_blank";
+      view.rel = "noopener";
+      view.title = "Открыть фотографию крупнее";
+      view.append(image);
+      wrapper.append(view);
+    } else {
+      wrapper.append(image);
+    }
+    const caption = element(isDetail ? "figcaption" : "span", isDetail ? "" : "image-note");
+    caption.append(element("span", "portrait-credit", isDetail ? portrait.credit : portrait.label || "Семейный архив"));
     wrapper.append(caption);
     return wrapper;
   }

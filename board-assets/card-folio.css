@@ -83,6 +83,14 @@
   .person-imprint:has(.detail-photo) .facts {grid-area: 1 / 2; z-index: 1;}
 }
 .person-imprint .portrait-links a {color: var(--print-blue);}
+.person-imprint .portrait-view {display: block; grid-column: 1; align-self: start; cursor: zoom-in;}
+.person-imprint .portrait-view img {display: block;}
+.person-imprint .portrait-picker {display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px;}
+.person-imprint .portrait-choice {
+  border: 1px solid var(--print-black); border-radius: 0; padding: 6px 8px;
+  background: var(--stock); color: var(--print-black); font: inherit; cursor: pointer;
+}
+.person-imprint .portrait-choice[aria-pressed="true"] {background: var(--print-black); color: var(--print-paper);}
 .detail-panel .person-imprint .facts {
   margin: 0;
   border: 0;
