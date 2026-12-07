@@ -197,6 +197,7 @@
   function turn(index) {
     if (!scenes[index]) return;
     const scene = scenes[index];
+    spread.scrollTop = 0;
     unmountSpread?.();
     unmountSpread = undefined;
     interactive.replaceChildren();
@@ -250,7 +251,7 @@
     }
     announce.textContent = scene.title + ". Фотография " + (index + 1) + " из " + scenes.length;
   }
-  function reveal() {
+  function reveal(event) {
     if (pull.hidden) { resources.querySelector("a").click(); return; }
     const opened = story.hidden;
     story.hidden = !opened;
@@ -259,8 +260,13 @@
     picture.setAttribute("aria-expanded", String(opened));
     picture.setAttribute("aria-label", (opened ? "Свернуть текст — " : "Раскрыть текст — ") + scenes[active].title);
     pull.textContent = opened ? "Свернуть текст ↑" : (scenes[active].caption || scenes[active].testimony) ? "Прочитать воспоминание ↗" : "Прочитать подпись ↗";
-    if (opened && matchMedia("(max-width: 680px)").matches) {
-      pull.scrollIntoView({block:"nearest", behavior:"instant"});
+    if (opened && event?.currentTarget === picture) {
+      const page = spread.getBoundingClientRect();
+      const line = pull.getBoundingClientRect();
+      if (line.top >= page.bottom) {
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        spread.scrollBy({top:line.top-page.top, behavior:reduced ? "instant" : "smooth"});
+      }
     }
   }
   function dismiss() {

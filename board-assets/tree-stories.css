@@ -452,11 +452,14 @@ dialog.philosophy-reader::backdrop { background: rgb(15 18 29 / .84); }
 }
 .philosophy-spread[data-leaf="1"] .philosophy-leaf h2 { color: var(--blue); }
 .philosophy-passage {
+  display: grid;
   margin: 0;
   color: var(--ink);
   font: 500 clamp(1rem, 1.45vw, 1.28rem)/1.35 var(--serif, Georgia, serif);
   text-wrap: pretty;
 }
+.philosophy-passage > span { grid-area: 1 / 1; }
+.philosophy-passage > span[hidden] { display: block !important; visibility: hidden; }
 .philosophy-reader button:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
 @media (max-width:650px) {
   dialog.philosophy-reader { inline-size: calc(100vw - 1rem); }

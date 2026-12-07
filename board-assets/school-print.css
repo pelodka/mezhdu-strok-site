@@ -57,7 +57,7 @@
   letter-spacing: -.095em;
 }
 .school-print .sp-lockup > span { position: absolute; display: block; transform-origin: left center; white-space: nowrap; }
-.school-print .sp-type-a { top: 48%; left: 1%; color: var(--tea-red); font-size: 11cqi; transform: translateY(-48%) rotate(-8deg); }
+.school-print .sp-type-a { top: 5%; left: 1%; color: var(--tea-red); font-size: 11cqi; transform-origin: left top; transform: translateY(6.5cqi) rotate(-8deg); }
 .school-print .sp-type-cup { top: 48%; left: 16%; font-size: 12.4cqi; transform: translateY(-48%) rotate(-3deg) scaleX(.91); }
 .school-print .sp-type-storm { top: 0; left: 9%; font-size: 17cqi; letter-spacing: -.065em; }
 .school-print .sp-type-storm i {
@@ -73,10 +73,10 @@
 .school-print .sp-type-storm i:nth-child(4) { --burst-x: 69%; --burst-y: -90%; --burst-tilt: 30deg; --landing: 6deg; --delay: 150ms; }
 .school-print .sp-type-storm i:nth-child(5) { --burst-x: 95%; --burst-y: 100%; --burst-tilt: -27deg; --landing: -3deg; --delay: 105ms; }
 .school-print .sp-type-in { top: 63%; left: 0; color: var(--tea-blue); font-size: 5.55cqi; opacity: 0; transform: translateY(50%) rotate(8deg); }
-.school-print [data-weather="storm"] .sp-type-a { top: 5%; font-size: 6.3cqi; transform: rotate(-7deg); }
+.school-print [data-weather="storm"] .sp-type-a { transform: rotate(-7deg) scale(.573); }
 .school-print [data-weather="storm"] .sp-type-storm i { opacity: 1; transform: rotate(var(--landing)); }
 .school-print [data-weather="storm"] .sp-type-in { opacity: 1; transform: rotate(-5deg); }
-.school-print [data-weather="storm"] .sp-type-cup { top: 61%; left: 21%; font-size: 10cqi; transform: rotate(-3deg); }
+.school-print [data-weather="storm"] .sp-type-cup { transform: translate(3.3cqi,2.3cqi) rotate(-3deg) scale(.807); }
 .school-print .sp-invoke {
   align-self: flex-end;
   position: relative;
@@ -111,7 +111,7 @@
 .school-print .sp-caption { margin: 0; padding: 0; color: var(--tea-ink); background: #f1e4c8; border-bottom: 1px solid #b4a580; font: 14px/1.47 var(--sans, sans-serif); }
 .school-print .sp-caption p { margin: 0; padding: .65rem .8rem; }
 .school-print .sp-caption p + p { padding-top: 0; }
-.school-print .sp-meaning { display: grid; gap: .25rem; padding: .85rem .8rem; border-bottom: 3px double var(--tea-ink); background: #f9d69d; }
+.school-print .sp-meaning { display: grid; gap: .25rem; padding: .85rem .8rem; border-top: 3px double var(--tea-ink); background: #f9d69d; }
 .school-print .sp-meaning[hidden] { display: none; }
 .school-print .sp-meaning strong { font: 750 clamp(1.3rem,5.7cqi,2rem)/1.04 var(--serif,Georgia,serif); }
 .school-print .sp-caption a { color: #713a26; text-decoration: underline; text-underline-offset: 2px; }
@@ -120,12 +120,12 @@
   .school-print .sp-poster { grid-template-columns: 35% minmax(0,1fr); }
   .school-print .sp-letterboard { align-items: stretch; flex-direction: column; justify-content: center; padding: 7% 5%; border-bottom: 0; border-right: 2px solid var(--tea-ink); }
   .school-print .sp-lockup { width: 100%; height: 38cqi; }
-  .school-print .sp-type-a { left: 1%; top: 20%; font-size: 14cqi; transform: rotate(-6deg); }
+  .school-print .sp-type-a { left: 1%; top: 6%; font-size: 14cqi; transform: translateY(5.32cqi) rotate(-6deg); }
   .school-print .sp-type-cup { left: 0; top: 51%; font-size: 8.2cqi; transform: rotate(-3deg) scaleX(.94); }
   .school-print .sp-type-storm { left: 0; top: 24%; font-size: 8.6cqi; }
   .school-print .sp-type-in { left: 1%; top: 52%; font-size: 3.8cqi; }
-  .school-print [data-weather="storm"] .sp-type-a { top: 6%; font-size: 6cqi; }
-  .school-print [data-weather="storm"] .sp-type-cup { top: 66%; left: 0; font-size: 8.2cqi; transform: rotate(-3deg) scaleX(.94); }
+  .school-print [data-weather="storm"] .sp-type-a { transform: rotate(-7deg) scale(.429); }
+  .school-print [data-weather="storm"] .sp-type-cup { transform: translateY(5.7cqi) rotate(-3deg) scaleX(.94); }
   .school-print .sp-invoke { position: absolute; left: 7%; bottom: 6%; max-width: 89%; margin: 0; }
 }
 @media (hover: hover) {
@@ -134,7 +134,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .school-print .sp-wave { transition: clip-path .65s cubic-bezier(.36,0,.32,1), transform .74s cubic-bezier(.32,0,.18,1); }
   .school-print .sp-storm-frame { transition: opacity .4s ease; }
-  .school-print .sp-type-a,.school-print .sp-type-cup { transition: top .48s ease, left .48s ease, transform .51s ease, font-size .48s ease; }
+  .school-print .sp-type-a,.school-print .sp-type-cup { transition: transform .51s ease; }
   .school-print .sp-type-in { transition: opacity .22s .08s ease, transform .38s ease; }
   .school-print .sp-type-storm i { transition: opacity .17s ease, transform .46s cubic-bezier(.18,.8,.26,1.15); }
   .school-print [data-weather="storm"] .sp-type-storm i { transition-delay: var(--delay); }

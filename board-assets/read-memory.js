@@ -71,10 +71,16 @@
     selectStory(nextKey);
     const destination = entries.get(nextKey).querySelector(".memory-age");
     destination.focus({ preventScroll: true });
-    destination.scrollIntoView({ block: "nearest", behavior: "instant" });
     markAnimation?.cancel();
-    if (reducedMotion.matches || !travellingMark.animate) return;
     const end = destination.getBoundingClientRect();
+    const header = reader.querySelector(".memory-top").getBoundingClientRect();
+    const bottom = reader.getBoundingClientRect().bottom;
+    if (end.bottom < header.bottom || end.top > bottom) {
+      const delta = end.bottom < header.bottom ? end.top - header.bottom : end.bottom - bottom;
+      reader.scrollBy({top: delta, behavior: reducedMotion.matches ? "instant" : "smooth"});
+      return;
+    }
+    if (reducedMotion.matches || !travellingMark.animate) return;
     const page = travellingMark.parentElement.getBoundingClientRect();
     const x = rect => rect.left + rect.width / 2 - page.left;
     const y = rect => rect.top + rect.height / 2 - page.top;
@@ -186,7 +192,7 @@
       else return;
       event.preventDefault();
       selectStory(keys[next]);
-      tabs.get(selectedKey).focus();
+      tabs.get(selectedKey).focus({preventScroll:true});
     });
     let swipe;
     spread.addEventListener("pointerdown", event => {

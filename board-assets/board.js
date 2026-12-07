@@ -26,6 +26,7 @@
     {ink:"fomichev", title:"Фомичевы и родные Татьяны", ids:["P-0023","P-0098","P-0124","P-0125"]}
   ];
   const relationships = data.relationships;
+  const accountTypes = new Set(["schoolmate-of", "maternal-relative-of"]);
   const panel = document.getElementById("detail-panel");
   const panelContent = document.getElementById("panel-content");
   const backButton = document.getElementById("panel-back");
@@ -85,7 +86,7 @@
     "P-0001": "Отец Тимофея и Ильи", "P-0002": "Супруга Антона", "P-0003": "Бабушка Антона",
     "P-0004": "Бабушка Ирины", "P-0005": "Мать Антона", "P-0006": "Отец Антона",
     "P-0010": "Дед Антона", "P-0011": "Мать Ирины", "P-0012": "Дед Ирины",
-    "P-0007":"Прабабушка Антона", "P-0008":"Родство уточняется", "P-0009":"Сестра бабушки",
+    "P-0007":"Прабабушка Антона", "P-0008":"Из воспоминаний Антона", "P-0142":"Из рукописи Галины", "P-0009":"Сестра бабушки",
     "P-0126":"Сестра Надежды", "P-0127":"Дочь Надежды", "P-0128":"Внучка Надежды", "P-0129":"Родственник Антона по матери",
     "P-0013":"Брат деда", "P-0014":"Брат деда",
     "P-0015":"Прадед Антона", "P-0016":"Прабабушка Антона", "P-0017":"Прапрадед Антона",
@@ -102,6 +103,12 @@
   ]);
   const irinaButton = document.getElementById("locate-irina");
   const sectionSelect = document.getElementById("irina-sections");
+  const readingLinks = {
+    "P-0008": {title:"Другое упоминание имени", id:"P-0142", label:"Нэлли из рукописи Галины"},
+    "P-0142": {title:"Другое упоминание имени", id:"P-0008", label:"Нелли из воспоминаний Антона"},
+    "P-0123": {title:"На соседней карточке схемы", id:"P-0122", label:"Слева от фотографии ребёнка, кадры 5 и 15"},
+    "P-0122": {title:"На соседнем кадре схемы", id:"P-0123", label:"Подпись на кадре 5"}
+  };
   const directAncestors = new Map();
   const irinaGroups = [];
   const state = {scale:1, worldWidth:baseWidth, worldHeight:baseHeight, view:"home", materials:false, indexQuery:"", group:[], groupIndex:0, branchTitle:"", highlighted:new Set()};
@@ -137,9 +144,10 @@
     item.addEventListener("click", onClick);
     return item;
   }
-  function relatives(id) {
+  function relatives(id, fromAccounts = false) {
     const found = new Map();
     for (const relation of relationships) {
+      if (accountTypes.has(relation.type) !== fromAccounts) continue;
       if (relation.from !== id && relation.to !== id) continue;
       const relative = relation.from === id ? relation.to : relation.from;
       if (people.has(relative) && !found.has(relative)) found.set(relative, relation);
@@ -154,7 +162,9 @@
       "grandmother-of": outward ? "Внук или внучка" : "Бабушка",
       "grandfather-of": outward ? "Внук или внучка" : "Дед",
       "spouse-of": "Супруги", "sibling-of": "Брат или сестра", "half-sibling-of": "Общий родитель",
-      "second-cousin-of": "Троюродное родство"
+      "second-cousin-of": "Троюродное родство",
+      "schoolmate-of": "Учились в одной школе в Бугуруслане",
+      "maternal-relative-of": "Родство по материнской линии Антона"
     };
     return labels[relation.type] || "Родственная связь";
   }
@@ -495,7 +505,8 @@
     };
     for (const r of relationships) {
       if (r.type === "parent-of") continue;
-      const kind = relationStyles[r.type] || "family-thread kin-secondary";
+      const kind = accountTypes.has(r.type) ? "family-thread kin-secondary account-thread" :
+        relationStyles[r.type] || "family-thread kin-secondary";
       connect(boxes.get(r.from),boxes.get(r.to),kind);
     }
     for (const clue of data.clues) {
@@ -1068,7 +1079,14 @@
       const family = Array.from(relatives(id), ([relativeId, relation]) =>
         [relativeId, people.get(relativeId).name, relationLabel(relation, id), relation]);
       entryList("Родственные связи", family);
+      const accounts = Array.from(relatives(id, true), ([other, relation]) =>
+        [other, people.get(other).name, relationLabel(relation, id), relation]);
+      entryList("Из семейных воспоминаний", accounts);
       if (person.notes) panelContent.append(element("p", "detail-text", person.notes));
+      const reading = readingLinks[id];
+      if (reading && people.has(reading.id)) {
+        entryList(reading.title, [[reading.id, people.get(reading.id).name, reading.label]]);
+      }
       const leads = data.clues.filter(clue => clue.people.includes(id));
       const clueRow = clue => [clue.id, clue.title, statusText(clue)];
       entryList("Документы и зацепки", leads.filter(clue => !archived.has(clue.id)).map(clueRow));

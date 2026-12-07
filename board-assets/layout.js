@@ -4,7 +4,7 @@ window.KinshipLayout = (() => {
   const levels = new Map([
     ["parent-of", 1], ["grandmother-of", 2], ["grandfather-of", 2],
     ["stepfather-of", 1], ["spouse-of", 0], ["sibling-of", 0], ["half-sibling-of", 0],
-    ["second-cousin-of", 0]
+    ["second-cousin-of", 0], ["schoolmate-of", 0]
   ]);
   const accepted = new Set(["single-source", "corroborated", "strongly-corroborated"]);
   const pitchX = 280, pitchY = 360, cardWidth = 230, cardHeight = 230;
@@ -69,13 +69,14 @@ window.KinshipLayout = (() => {
   function build({people, relationships, familyIds = []}) {
     const ids = [...people.keys()];
     const adjacent = new Map(ids.map(id => [id, []]));
-    const parents = new Map(), couples = [];
+    const parents = new Map(), couples = [], schoolmates = [];
     for (const {from, to, type, status} of relationships) {
       if (!people.has(from) || !people.has(to) || from === to || !levels.has(type) || (status && !accepted.has(status))) continue;
       const delta = levels.get(type);
       adjacent.get(from).push({id:to, delta, type});
       adjacent.get(to).push({id:from, delta:-delta, type});
       if (type === "spouse-of") couples.push([from, to]);
+      if (type === "schoolmate-of") schoolmates.push([from, to]);
       if (type === "parent-of") {
         if (!parents.has(to)) parents.set(to, new Set());
         parents.get(to).add(from);
@@ -85,6 +86,10 @@ window.KinshipLayout = (() => {
     // function never creates, upgrades or returns marital or parental links.
     const adjacentPairs = [...couples];
     for (const set of parents.values()) if (set.size === 2) adjacentPairs.push([...set]);
+
+    // The manuscript places these people at the same school at the same time.
+    // Keep their pins within reach after couples and co-parents have been seated.
+    adjacentPairs.push(...schoolmates);
 
     const anchors = familyIds.filter(id => people.has(id));
     const root = anchors[0] ?? ids[0];

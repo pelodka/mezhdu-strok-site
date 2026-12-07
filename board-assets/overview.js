@@ -21,7 +21,7 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, s
     const component = renderedNodes.get(id)?.dataset.component;
     return component != null && component !== "0";
   });
-  if (storyPeople.length) branches.push(["Из семейных рассказов и схем", storyPeople, "below"]);
+  if (storyPeople.length) branches.splice(2, 0, ["Из семейных рассказов и схем", storyPeople, "below"]);
   // Album portraits stay readable in screen coordinates even when a whole
   // generation fits under a fingertip. The thread lands on the person's pin.
   const album = [
@@ -94,21 +94,33 @@ window.setupOverviewLabels = function ({host, viewport, renderedNodes, people, s
     for (const {t, id, x, y, w, h} of visible) {
       if (w > right-left || h > bottom-top) continue;
       const candidates = [];
+      function offer(rawX, rawY, rank = 0) {
+        const box = {x:clamp(rawX,left,right-w), y:clamp(rawY,top,bottom-h), w, h};
+        if (occupied.some(prior => overlap(box,prior))) return;
+        const sx = clamp(x,box.x,box.x+w), sy = clamp(y,box.y,box.y+h);
+        const length = Math.hypot(sx-x,sy-y);
+        if (length < 5) return;
+        if (visible.some(p => p.x > box.x-3 && p.x < box.x+w+3 && p.y > box.y-3 && p.y < box.y+h+3)) return;
+        candidates.push({box, sx, sy, length, cost:length + rank*6 + Math.abs(rawX-box.x)/3 + Math.abs(rawY-box.y)/3});
+      }
       const directions = [t.direction, ...["above","below","left","right"].filter(d => d !== t.direction)];
       for (const gap of compact ? [9,25,46,75,108,148,189] : [13,31,54,74,108,146]) {
         directions.forEach((dir, rank) => {
           const horizontal = dir === "left" || dir === "right";
           const rawX = horizontal ? (dir === "left" ? x-w-gap : x+gap) : x-w/2;
           const rawY = horizontal ? y-h/2 : (dir === "above" ? y-h-gap : y+gap);
-          const box = {x:clamp(rawX,left,right-w), y:clamp(rawY,top,bottom-h), w, h};
-          if (occupied.some(prior => overlap(box,prior))) return;
-          const sx = clamp(x,box.x,box.x+w), sy = clamp(y,box.y,box.y+h);
-          const length = Math.hypot(sx-x,sy-y);
-          if (length < 5) return;
-          const coversPin = visible.some(p => p.x > box.x-3 && p.x < box.x+w+3 && p.y > box.y-3 && p.y < box.y+h+3);
-          if (coversPin) return;
-          candidates.push({box, sx, sy, length, cost:length + rank*6 + Math.abs(rawX-box.x)/3 + Math.abs(rawY-box.y)/3});
+          offer(rawX,rawY,rank);
         });
+      }
+      // A free space may be diagonally offset from the tack when the centre
+      // column is full of portraits. Try the margins and the edges of labels.
+      if (!candidates.length) {
+        const xs = [left, right-w, x-w/2], ys = [top, bottom-h, y-h/2];
+        for (const prior of occupied) {
+          xs.push(prior.x-w-6, prior.x+prior.w+6);
+          ys.push(prior.y-h-6, prior.y+prior.h+6);
+        }
+        for (const px of xs) for (const py of ys) offer(px,py);
       }
       if (!candidates.length) continue;
       const {box,sx,sy,length} = candidates.reduce((best,c) => c.cost < best.cost ? c : best);

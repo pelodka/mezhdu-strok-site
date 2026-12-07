@@ -169,7 +169,7 @@
   }
   function showSide(side) {
     stage.dataset.leaf = side === "back" ? "1" : "0";
-    words.textContent = pages[side];
+    for (const passage of words.children) passage.hidden = passage.dataset.side !== side;
     turn.textContent = side === "back" ? "Вернуть страницу" : "Укрыть страницей";
     plate.setAttribute("aria-label", turn.textContent);
   }
@@ -211,6 +211,12 @@
     words.id = "philosophy-passage";
     words.setAttribute("aria-live", "polite");
     words.setAttribute("aria-atomic", "true");
+    for (const [side, text] of Object.entries(pages)) {
+      const passage = element("span", "", text);
+      passage.dataset.side = side;
+      passage.hidden = side !== "front";
+      words.append(passage);
+    }
     leaf.append(title, words);
     stage.append(plate, leaf);
     reader.append(header, stage);

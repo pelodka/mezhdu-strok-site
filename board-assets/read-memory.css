@@ -13,6 +13,7 @@
   max-width: none;
   max-height: calc(100dvh - 28px);
   overflow: auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   border: 2px solid var(--memory-ink);
   border-radius: 0;
@@ -285,10 +286,12 @@
     border-bottom: 0;
   }
   #memory-reader .memory-tabs button:focus-visible { outline-offset: -4px; }
-  .memory-spread, .memory-entry { display: block; }
+  .memory-spread { display: grid; grid-template-columns: minmax(0,1fr); }
+  .memory-spread .memory-entry { grid-area: 1 / 1; display: block; }
   #memory-entry-angren { border: 0; }
   .memory-entry { touch-action: pan-y pinch-zoom; }
-  .memory-entry[hidden] { display: none; }
+  /* Both voices size the same printed leaf. The inactive voice cannot receive focus. */
+  .memory-spread .memory-entry[hidden] { display: block !important; visibility: hidden; }
   .memory-entry-head { gap: 6px; padding-block: 10px 12px; }
   .memory-entry-head h3 { font-size: clamp(26px, 7vw, 32px); }
   .memory-date { font-size: clamp(8px, 2.25vw, 11px); }
