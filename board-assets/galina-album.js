@@ -48,16 +48,19 @@
     const owner = location.hash.slice(1);
     const heading = panel.querySelector("h2");
     if (!heading || !owners.has(owner) || panel.querySelector(".ga-entry")) return;
-    const entry = button("ga-entry", "", () => openAlbum(entry));
+    const portraitScene = scenes.findIndex(scene => scene.pictured?.includes(owner));
+    const start = portraitScene >= 0 ? portraitScene : scenes.findIndex(scene => scene.people?.includes(owner));
+    const firstPage = scenes[start];
+    const entry = button("ga-entry", "", () => openAlbum(entry, start));
     entry.dataset.albumOwner = owner;
     entry.setAttribute("aria-haspopup", "dialog");
-    entry.setAttribute("aria-label", "Открыть альбом Галины и Владимира");
+    entry.setAttribute("aria-label", "Открыть альбом. " + firstPage.title);
     const ink = el("span", "ga-entry-print");
     const art = photo(poster, "");
     art.loading = "lazy";
     ink.append(art);
     const label = el("span", "ga-entry-label");
-    label.append(el("strong", "", "Альбом Галины и Владимира"), el("span", "", "Раскрыть ↗"));
+    label.append(el("strong", "", "Альбом Галины и Владимира"), el("span", "", firstPage.title + " ↗"));
     entry.append(ink, label);
     heading.after(entry);
   }
