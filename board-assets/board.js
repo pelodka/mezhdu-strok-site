@@ -88,7 +88,7 @@
     "P-0013":"Брат деда", "P-0014":"Брат деда",
     "P-0015":"Прадед Антона", "P-0016":"Прабабушка Антона", "P-0017":"Прапрадед Антона",
     "P-0018":"Брат деда", "P-0019":"Брат деда", "P-0020":"Брат деда",
-    "P-0021":"Сестра деда", "P-0022":"Брат Антона по отцу", "P-0023":"Отчим Антона",
+    "P-0021":"Сестра деда", "P-0022":"Брат Антона по отцу", "P-0161":"Мать Кирилла", "P-0023":"Отчим Антона",
     "P-0098":"Сестра Антона по матери", "P-0124":"Сын Александра Фомичева", "P-0125":"Племянница Антона",
     "P-0084":"Сын Антона и Ирины", "P-0085":"Сын Антона и Ирины"
   };
@@ -253,7 +253,6 @@
     }
     const copy = element("span", photo ? "photo-copy" : "card-copy");
     if (person) {
-      const role = personRole(person);
       if (person.portrait && !photo) {
         card.classList.add("has-portrait-thumb");
         const thumb = element("img","portrait-thumb");
@@ -262,7 +261,6 @@
         thumb.title = person.portrait.credit;
         copy.append(thumb);
       }
-      copy.append(element("span", "card-role", role === person.name ? "Член семьи" : role));
       copy.append(printedName(person, "span", "card-title"));
       if (item.style === "family") {
         const year = person.birth?.match(/\b\d{4}\b/u)?.[0];

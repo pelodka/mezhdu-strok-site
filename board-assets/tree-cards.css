@@ -74,19 +74,6 @@
   background-size: var(--branch-pattern-size);
   pointer-events: none;
 }
-.canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-role {
-  display: table;
-  width: fit-content;
-  max-width: calc(100% - var(--cut-width) + 6px);
-  margin: 0 0 6px;
-  padding: 1px 0 3px;
-  border-bottom: 1px solid var(--print-black);
-  color: var(--print-black);
-  background: transparent;
-  font: 800 10.5px/1.12 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .035em;
-}
 .canvas:not(.overview-scale) .card[data-print-branch]:not(.family-member) .card-title {
   display: block;
   width: calc(100% - var(--cut-width) + var(--type-gutter) - 2px);
@@ -179,22 +166,16 @@
 .canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy {
   display: grid; gap: 0;
   grid-template-columns: minmax(0,55%) minmax(0,1fr);
-  grid-template-rows: 37px 63px auto;
+  grid-template-rows: 100px auto;
 }
 .canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .portrait-thumb {
-  grid-area: 1/2/3/3;
+  grid-area: 1/2;
   width: 100%; height: 100px; min-height: 0; margin: 0;
   object-fit: cover; object-position: center 33%; filter: none;
   outline: 2px solid var(--print-black); outline-offset: -2px;
 }
-.canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-role {
-  grid-area: 1/1; align-self: start; justify-self: start;
-  max-width: 100%; padding: 5px 7px;
-  color: var(--stock); background: var(--print-black);
-  font: 800 10.5px/1.13 var(--mono); letter-spacing: .02em;
-}
 .canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .family-year {
-  grid-area: 2/1; align-self: end; justify-self: start;
+  grid-area: 1/1; align-self: center; justify-self: start;
   color: var(--stock); background: transparent;
   padding: 0 2px 7px 4px;
   font: 950 51px/.91 var(--print-display); letter-spacing: -.085em;
@@ -202,7 +183,7 @@
   text-shadow: -2px 2px var(--print-black);
 }
 .canvas:not(.overview-scale) .card[data-print-branch].family-member .card-copy .card-title {
-  grid-area: 3/1/4/3;
+  grid-area: 2/1/3/3;
   padding: 9px 10px 11px; border: 0;
   color: var(--stock); background: var(--grain),var(--print-black);
   box-shadow: inset 0 -3px var(--press-ink);
