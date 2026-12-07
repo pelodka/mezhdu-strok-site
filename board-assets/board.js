@@ -100,6 +100,9 @@
     ["forge", {ids:["P-0017","P-0015","shikhan-forge"], title:"Кузница Андрея", create:() => window.FamilyForge.create()}],
     ["elena-press", {ids:["P-0011"], title:"Газетные вырезки", create:() => window.FamilySchoolPrint.createClippings()}],
     ["school", {ids:["P-0011"], title:"Школьный проект об английском чае", create:() => window.FamilySchoolPrint.create()}],
+    ...window.FamilyStoryPrints.catalog.map(({key, people, title}) => [key, {
+      ids: people, title, create: () => window.FamilyStoryPrints.create(key)
+    }]),
   ]);
   const irinaButton = document.getElementById("locate-irina");
   const sectionSelect = document.getElementById("irina-sections");

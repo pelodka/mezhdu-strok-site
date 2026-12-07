@@ -1,0 +1,91 @@
+.story-print {
+  --sp-ink: var(--print-black, #201d21);
+  --sp-stock: var(--print-paper, #f6e6c3);
+  --sp-accent: var(--print-blue, #233c92);
+  --sp-ray: var(--print-red, #c83620);
+  --sp-ratio: 3 / 2;
+  min-width: 0;
+  margin: 14px 0 18px;
+  color: var(--sp-ink);
+  background: var(--sp-stock);
+  border: 2px solid var(--sp-ink);
+  box-shadow: 3px 3px 0 var(--sp-ink);
+  overflow-anchor: none;
+}
+.story-print[data-plate='sunflowers'] { --sp-accent: #873413; --sp-ray: #af431a; }
+.story-print-summary {
+  min-height: 45px;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 0;
+  cursor: pointer;
+  list-style: none;
+  font: 850 clamp(16px,2.3vw,20px)/1.1 var(--print-display, sans-serif);
+  letter-spacing: -.04em;
+}
+.story-print-summary::-webkit-details-marker { display: none; }
+.story-print-thumb { display: block; width: 42px; height: 42px; object-fit: cover; border-right: 1px solid var(--sp-ink); }
+.story-print-summary::after { content: '+'; font: 500 23px/1 var(--mono, monospace); text-align: right; }
+.story-print[open] .story-print-summary::after { content: '−'; }
+.story-print[open] .story-print-summary { border-bottom: 2px solid var(--sp-ink); }
+.story-print-turn {
+  display: block; position: relative; width: 100%; padding: 0; margin: 0;
+  overflow: hidden; border: 0; border-bottom: 2px solid var(--sp-ink);
+  border-radius: 0; background: var(--sp-stock); color: inherit;
+  cursor: pointer; appearance: none; touch-action: manipulation;
+}
+.story-print-turn:focus-visible, .story-print-summary:focus-visible { outline: 3px solid var(--sp-ray); outline-offset: -4px; }
+.story-print-turn:focus-visible { z-index: 1; }
+.story-print-frame { display: block; position: relative; overflow: hidden; isolation: isolate; width: 100%; aspect-ratio: var(--sp-ratio); }
+.story-print-frame .story-print-image { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; object-fit: cover; pointer-events: none; }
+.story-print-impression { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.story-print-action {
+  display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  min-height: 40px; padding: 6px 12px; text-align: left; background: var(--sp-accent); color: #fff3da;
+  font: 750 .86rem/1.2 var(--sans, sans-serif);
+}
+.story-print-action::after { content: '↗'; flex: none; font: 700 1.3rem/1 var(--sans, sans-serif); }
+.story-print[data-side='1'] .story-print-action::after { content: '↶'; }
+@media (hover: hover) { .story-print-turn:hover .story-print-action { text-decoration: underline; text-underline-offset: .17em; } }
+
+/* One plate, two impressions. Only the small illustration surface moves. */
+.story-print[data-plate='chita'] .story-print-impression {
+  clip-path: polygon(100% 34%,100% 32%,100% 35%,100% 37%);
+  transition: clip-path 580ms cubic-bezier(.25,.7,.17,1);
+}
+.story-print[data-plate='chita'][data-side='1'] .story-print-impression { clip-path: polygon(-55% -36%,142% -8%,125% 142%,-19% 122%); }
+.story-print[data-plate='chita'] .story-print-frame > .story-print-image { transform: scale(1.62); transform-origin: 0% 44%; }
+.story-print[data-plate='chita'] .story-print-impression .story-print-image { transform: scale(1.62); transform-origin: 99% 57%; }
+.story-print[data-plate='misha-nelli'] .story-print-impression {
+  clip-path: polygon(100% 99%,100% 99%,100% 100%,100% 100%);
+  transition: clip-path 650ms cubic-bezier(.24,.66,.15,1);
+}
+.story-print[data-plate='misha-nelli'][data-side='1'] .story-print-impression { clip-path: polygon(-122% 0,100% -90%,100% 100%,0 100%); }
+.story-print[data-plate='misha-nelli'] .story-print-frame > .story-print-image { transform: scale(1.3); transform-origin: 12% 52%; }
+.story-print[data-plate='misha-nelli'] .story-print-impression .story-print-image { transform: scale(1.52); transform-origin: 100% 35%; }
+.story-print[data-plate='sunflowers'] .story-print-frame > .story-print-image { transform: scale(1.6); transform-origin: 28% 52%; }
+.story-print[data-plate='sunflowers'] .story-print-impression {
+  clip-path: circle(0 at 30% 54%); transition: clip-path 760ms cubic-bezier(.24,.66,.14,1);
+}
+.story-print[data-plate='sunflowers'][data-side='1'] .story-print-impression { clip-path: circle(140% at 30% 54%); }
+
+/* Both texts participate in layout so a change never moves the drawer. */
+.story-print-passages { display: grid; padding: 14px 15px 10px; }
+.story-print-page { grid-area: 1 / 1; min-width: 0; align-self: start; }
+.story-print-page[aria-hidden='true'] { visibility: hidden; pointer-events: none; }
+.story-print-line { display: flex; align-items: center; gap: 9px; }
+.story-print-line::after { content: ''; flex: 1; border-top: 1px solid currentColor; opacity: .48; }
+.story-print-mark { font: 750 .72rem/1.2 var(--mono, monospace); text-transform: uppercase; letter-spacing: .04em; color: var(--sp-accent); }
+.story-print .story-print-voice { margin: 9px 0 4px; color: var(--sp-ink); font: bold 1.19rem/1.13 var(--serif, Georgia, serif); }
+.story-print .story-print-text { margin: 0; color: var(--sp-ink); font: 400 1rem/1.45 var(--serif, Georgia, serif); }
+.story-print-record { margin-top: 10px; padding-left: 10px; border-left: 3px solid var(--sp-accent); color: var(--sp-ink); font: .82rem/1.35 var(--sans, sans-serif); }
+.story-print-record strong { display: block; font: 750 .72rem/1.25 var(--mono, monospace); color: var(--sp-accent); }
+.story-print-record p { margin: 3px 0; }
+.story-print-record a { color: var(--sp-accent); text-underline-offset: 2px; }
+.story-print-source { margin: 0 15px; padding: 9px 0 12px; border-top: 1px solid #a69a7b; font: 600 .77rem/1.35 var(--sans, sans-serif); color: var(--sp-ink); }
+.story-print-source a { color: var(--sp-accent); text-underline-offset: 2px; }
+.story-print-source cite { font-style: normal; }
+@media (prefers-reduced-motion: reduce) { .story-print[data-plate] .story-print-impression { transition: none; } }
+@media (forced-colors: active) { .story-print, .story-print-turn, .story-print-summary { border-color: CanvasText; } .story-print-action { border-top: 1px solid ButtonText; } }

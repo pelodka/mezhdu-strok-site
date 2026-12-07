@@ -30,6 +30,8 @@
     }
   ];
 
+  catalog.push(...window.FamilyStoryPrints.catalog);
+
   const albumLabels = {
     wedding: {tab: "Свадьба", title: "Свадьба в понедельник", owner: "P-0005", image: "board-assets/galina-monday.webp"},
     letters: {title: "Письма в Ижевск", owner: "P-0005", image: "board-assets/galina-airmail.webp"},
