@@ -263,21 +263,3 @@
   }
   .map-tag[data-print-branch] button::before { width: 12px; height: 14px; }
 }
-
-/* Tiny impressions beside their owners open onto the same scenes in the cards. */
-.canvas .tree-print {
-  position: absolute;
-  width: 144px;
-  height: 80px;
-  margin: 0;
-}
-.canvas .tree-print.krasnoyarsk-print {width: 136px; height: 76px;}
-.tree-print > button {
-  height: 100%;
-  border: 2px solid #342d32;
-  box-shadow: 2px 3px 0 #3c2c3859;
-}
-.tree-print > button > svg {width: 100%; height: 100%;}
-.tree-print:is(:hover,:focus-within) > button {outline: 2px solid #ac3729; outline-offset: 2px;}
-.tree-print figcaption, .tree-print .sp-action, .tree-print .kp-command {display: none;}
-.canvas:is(.overview-scale,.following-thread) .tree-print {visibility: hidden;}

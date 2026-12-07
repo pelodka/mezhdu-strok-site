@@ -153,10 +153,10 @@
   dialog.append(wrap);
   document.body.append(dialog);
 
-  function openAlbum(trigger, index = 0) {
+  function openAlbum(trigger, index = 0, fromTree = false) {
     if (dialog.open) return;
     opener = trigger;
-    history.pushState({...history.state, familyAlbum:scenes[index].id}, "", location.href);
+    history.pushState({...history.state, familyAlbum:scenes[index].id, treeAlbum:fromTree}, "", location.href);
     show(index);
   }
   function show(index) {
@@ -284,11 +284,17 @@
   if (document.readyState === "loading" || !panel.querySelector("h2")) {
     window.addEventListener("DOMContentLoaded", openLinkedSpread, {once:true});
   } else openLinkedSpread();
+  window.addEventListener("family:open-board-story", event => {
+    const {kind, key, trigger} = event.detail || {};
+    if (kind !== "album") return;
+    const index = scenes.findIndex(scene => scene.id === key);
+    if (index >= 0) openAlbum(trigger, index, true);
+  });
   window.addEventListener("popstate", () => {
     waitingForBack = false;
     const index = scenes.findIndex(scene => scene.id === history.state?.familyAlbum);
-    if (index >= 0 && owners.has(location.hash.slice(1))) {
-      opener = panel.querySelector(".ga-entry");
+    if (index >= 0 && (history.state?.treeAlbum || owners.has(location.hash.slice(1)))) {
+      if (!history.state?.treeAlbum) opener = panel.querySelector(".ga-entry");
       show(index);
     } else dismiss();
   });

@@ -1,0 +1,313 @@
+/* Story controls have a folded corner. Names and kinship lines keep their own ink. */
+.edition #open-stories {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .37em;
+  min-height: 38px;
+  padding: 5px 12px;
+  margin: 0;
+  color: var(--print-blue, #233c92);
+  background: transparent;
+  border: 0;
+  border-inline-start: 1px solid #756b65;
+  border-radius: 0;
+  box-shadow: none;
+  font: 750 14px/1.1 var(--sans, system-ui);
+  cursor: pointer;
+}
+.edition #open-stories::before,
+.tree-story-tab .ts-mark:not(:has(img))::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  position: static;
+  width: 1.1em;
+  height: 1.25em;
+  background: currentColor;
+  clip-path: polygon(4% 7%, 100% 7%, 100% 62%, 58% 97%, 4% 97%, 4% 7%, 16% 20%, 16% 84%, 51% 84%, 51% 56%, 85% 56%, 85% 20%, 16% 20%);
+}
+.edition #open-stories:is(:hover, :focus-visible) { background: var(--print-blue, #233c92); color: #fff5d8; }
+.edition #open-stories:focus-visible { outline: 2px solid #f4c867; outline-offset: -4px; }
+
+/* JS sets the pin's coordinates under its owner. The gap between buttons stays a pan target. */
+.tree-story-pin {
+  --ts-ink: #233c83;
+  --ts-paper: #fff0d2;
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  inline-size: max-content;
+  max-inline-size: 172px;
+  pointer-events: none;
+}
+.tree-story-pin[hidden], .canvas.overview-scale .tree-story-pin { display: none; }
+.tree-story-pin:focus-within { z-index: 8; }
+.tree-story-pin > button {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  color: var(--ts-ink);
+}
+.tree-story-pin .tree-story-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-inline-size: 0;
+  min-block-size: 34px;
+  padding: 2px 5px 3px 2px;
+  margin: 0;
+  background: var(--ts-paper);
+  box-shadow: inset 0 -2px 0 var(--ts-ink);
+  font: 780 16px/1.06 var(--sans, system-ui);
+  letter-spacing: -.035em;
+  text-align: start;
+}
+.tree-story-tab .ts-mark {
+  flex: 0 0 28px;
+  inline-size: 28px;
+  min-block-size: 28px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-5deg);
+  color: var(--ts-ink);
+}
+.tree-story-tab .ts-mark img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  max-width: none;
+  object-fit: cover;
+  box-shadow: 1px 1px 0 var(--ts-ink);
+}
+.tree-story-tab .ts-tab-label {
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.tree-story-pin .ts-more {
+  flex: none;
+  align-self: stretch;
+  min-inline-size: 31px;
+  min-block-size: 34px;
+  padding: 2px 4px;
+  background: var(--ts-paper);
+  border-inline-start: 1px dotted var(--ts-ink);
+  font: 850 15px/1 var(--mono, monospace);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.08em;
+}
+.tree-story-pin > button:focus-visible { outline: 3px solid #b52e1a; outline-offset: 2px; }
+@media (hover: hover) {
+  .tree-story-pin > button:hover { background: #ffe09c; }
+  .tree-story-tab:hover .ts-tab-label { text-decoration: underline; text-underline-offset: .12em; }
+}
+@media (pointer: coarse) {
+  /* The opening view scales the canvas to 70% on phones. Extend targets
+     downward and the last target outward, clear of the name immediately above. */
+  .tree-story-pin .tree-story-tab, .tree-story-pin .ts-more {
+    position: relative;
+    min-block-size: 45px;
+  }
+  .tree-story-pin > button::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -18px;
+  }
+  .tree-story-pin .ts-more { min-inline-size: 39px; }
+  .tree-story-pin .ts-more::after { right: -25px; }
+  .tree-story-tab .ts-mark { flex-basis: 25px; inline-size: 25px; }
+  .tree-story-tab .ts-mark img { width: 25px; height: 25px; }
+}
+
+dialog.tree-story-menu {
+  --ts-ink: #25232b;
+  --ts-blue: #233c83;
+  --ts-paper: #fff1d5;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  inline-size: min(35rem, calc(100vw - 1.5rem));
+  max-inline-size: none;
+  block-size: max-content;
+  max-block-size: min(84vh, 48rem);
+  max-block-size: min(84dvh, 48rem);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ts-ink);
+  border-radius: 0;
+  background: var(--ts-paper);
+  color: var(--ts-ink);
+  box-shadow: 5px 6px 0 #983726;
+  text-align: start;
+  overscroll-behavior: contain;
+}
+dialog.tree-story-menu[open] { display: flex; flex-direction: column; }
+dialog.tree-story-menu:not([open]) { display: none; }
+dialog.tree-story-menu::backdrop { background: rgb(25 20 32 / .61); }
+.tree-story-menu .ts-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: .72rem .78rem .64rem .95rem;
+  background: var(--ts-blue);
+  color: #fff1d5;
+}
+.tree-story-menu #ts-title {
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+  font: 900 clamp(1.55rem, 4.6vw, 2.55rem)/1 var(--print-display, system-ui);
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tree-story-menu .ts-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #fbe5ba99;
+  border-radius: 0;
+  margin: 0;
+  padding: 0 .4em;
+  background: transparent;
+  color: #fff1d5;
+  font: 700 .89rem/1.1 var(--sans, system-ui);
+  cursor: pointer;
+}
+.tree-story-menu .ts-list {
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 .82rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-color: #776956 var(--ts-paper);
+}
+.tree-story-menu .ts-list > li { margin: 0; padding: 0; list-style: none; }
+.tree-story-menu .ts-story {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0,1fr) 1.35rem;
+  align-items: center;
+  gap: .75rem;
+  margin: 0;
+  padding: .5rem .22rem;
+  border: 0;
+  border-block-end: 1px solid #927d6269;
+  border-radius: 0;
+  color: var(--ts-ink);
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tree-story-menu .ts-story::after {
+  content: "↗";
+  content: "↗" / "";
+  justify-self: end;
+  color: var(--ts-blue);
+  font: 500 1.15rem/1 var(--sans, system-ui);
+}
+.tree-story-menu .ts-thumb {
+  display: block;
+  width: 3.1rem;
+  height: 3rem;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 38%;
+}
+.tree-story-menu .ts-copy { display: grid; gap: .18rem; min-width: 0; }
+.tree-story-menu .ts-title {
+  color: inherit;
+  font: 740 clamp(1.08rem, 2.8vw, 1.4rem)/1.12 var(--serif, Georgia, serif);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.tree-story-menu .ts-owner {
+  color: #544a42;
+  font: 550 .82rem/1.2 var(--sans, system-ui);
+  overflow-wrap: anywhere;
+}
+/* A story without a photograph reads as a short typographic entry. */
+.tree-story-menu .ts-story:has(.ts-type) {
+  grid-template-columns: minmax(0,1fr) 1.35rem;
+  grid-template-rows: auto auto;
+  gap: .16rem .75rem;
+}
+.tree-story-menu .ts-story:has(.ts-type) .ts-copy { grid-column: 1; grid-row: 2; }
+.tree-story-menu .ts-story:has(.ts-type)::after { grid-column: 2; grid-row: 1 / span 2; }
+.tree-story-menu .ts-type {
+  grid-column: 1;
+  grid-row: 1;
+  color: #91311f;
+  font: 750 .7rem/1.15 var(--mono, monospace);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.tree-story-menu .ts-story:not(:has(.ts-type, .ts-thumb)) { grid-template-columns: minmax(0,1fr) 1.35rem; }
+.tree-story-menu .ts-story:is(:focus-visible,:active) { background: #f1d8ae; }
+.tree-story-menu .ts-story:focus-visible { outline: 2px solid var(--ts-blue); outline-offset: -3px; }
+.tree-story-menu .ts-close:focus-visible { outline: 2px solid #ffe49d; outline-offset: -4px; }
+@media (hover:hover) {
+  .tree-story-menu .ts-close:hover { background: #fff1d5; color: var(--ts-blue); }
+  .tree-story-menu .ts-story:hover { background: #f5dfbc; }
+  .tree-story-menu .ts-story:hover .ts-title { text-decoration: underline; text-underline-offset: .14em; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  dialog.tree-story-menu[open] { animation: ts-unfold .18s ease-out; transform-origin: 50% 30%; }
+  @keyframes ts-unfold { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (max-width:800px) {
+  .edition .edition-nav:has(#open-stories) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0,1fr);
+  }
+  .edition .edition-nav:has(#open-stories) :is(button,summary) { white-space: normal; }
+  .edition .edition-nav #open-stories {
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: clamp(11px, 2.5vw, 13px);
+  }
+}
+@media (max-width:540px) {
+  dialog.tree-story-menu {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 86vh;
+    max-height: 86dvh;
+    max-width: none;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom,0px);
+    border-width: 2px 0 0;
+    box-shadow: none;
+  }
+  .tree-story-menu .ts-head { padding: .45rem .66rem; gap: .55rem; align-items: center; }
+  .tree-story-menu .ts-list { padding-inline: .66rem; }
+  .tree-story-menu .ts-story { gap: .55rem; }
+}
+@media (forced-colors:active) {
+  .tree-story-pin button,.tree-story-menu .ts-story,.tree-story-menu .ts-close,.edition #open-stories { border: 1px solid ButtonText; }
+  .tree-story-tab .ts-mark:not(:has(img))::before,.edition #open-stories::before { background: ButtonText; }
+  .tree-story-menu .ts-head { border-block-end: 1px solid CanvasText; }
+}

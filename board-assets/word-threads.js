@@ -41,9 +41,9 @@
     quote.append("«"+before,age,after+"»",name);
     return quote;
   }
-  function sourceLink(key,compact) {
+  function sourceLink(key) {
     const info=memories[key], link=document.createElement("a");
-    link.textContent=(compact ? info.tab : info.heading)+" ↗";
+    link.textContent=info.heading+" ↗";
     link.title=info.heading;
     wireSource(link,key);
     return link;
@@ -146,19 +146,12 @@
       return lengthCache.get(key);
     }
     const pointString = p => p.x.toFixed(2)+" "+p.y.toFixed(2);
-    function index(boxes) {
-      obstacles = [...boxes.values()].map(b=>({l:b.left-3,r:b.right+3,t:b.top-3,b:b.bottom+3}));
+    function index(boxes, storyBoxes) {
+      obstacles = [...boxes.values(), ...storyBoxes].map(b=>({l:b.left-3,r:b.right+3,t:b.top-3,b:b.bottom+3}));
       const knot = document.getElementById("family-knot");
       if (!knot.hidden) {
         const x=parseFloat(knot.style.left), y=parseFloat(knot.style.top);
         obstacles.push({l:x-24,r:x+24,t:y-24,b:y+24});
-      }
-      const bounds=canvas.getBoundingClientRect(), scale=bounds.width/canvas.offsetWidth;
-      for (const artwork of canvas.querySelectorAll(".source-slip,.word-source-tab,.tree-print,.branch-woodcut")) {
-        const rect=artwork.getBoundingClientRect();
-        if (!rect.width || !rect.height) continue;
-        obstacles.push({l:(rect.left-bounds.left)/scale-4,r:(rect.right-bounds.left)/scale+4,
-          t:(rect.top-bounds.top)/scale-4,b:(rect.bottom-bounds.top)/scale+4});
       }
       turns = 0;
       routes = [];
@@ -331,17 +324,6 @@
       if(next===depth) return;
       depth=next;canvas.dataset.threadDepth=next;schedule();
     }
-    function tabs() {
-      for(const id of Object.keys(byPerson)) {
-        const card=renderedNodes.get(id);
-        if(!card) continue;
-        const link=sourceLink(byPerson[id][0],true);
-        link.className="word-source-tab";link.dataset.owner=id;
-        link.style.left=(card.offsetLeft+6)+"px";
-        link.style.top=(card.offsetTop+card.offsetHeight+4)+"px";
-        card.after(link);
-      }
-    }
     function memoriesFor(id,host) {
       if (!byPerson[id]) return;
       const section=document.createElement("section"), title=document.createElement("h3");
@@ -349,11 +331,11 @@
       const personalMemory = {"P-0001":"birthday","P-0022":"birthday","P-0005":"angren"}[id];
       for(const key of byPerson[id]) {
         if (key===personalMemory) section.append(ageQuote(key));
-        section.append(sourceLink(key,false));
+        section.append(sourceLink(key));
       }
       host.append(section);
     }
-    return {index,zoom,select:schedule,tabs,memoriesFor};
+    return {index,zoom,select:schedule,memoriesFor};
   }
   window.FamilyWordThreads={make};
 })();

@@ -69,12 +69,8 @@
   // These are preferred edges of the person card, never positions on the wall.
   const questionStyles = {};
   const facsimiles = {};
-  const illustratedScenes = new Map([
-    ["P-0005", {create: window.FamilyKrasnoyarskPrint.create, dx: -22, dy: 153}],
-    ["P-0011", {create: window.FamilySchoolPrint.create, dx: 116, dy: 127}]
-  ]);
   const roles = {
-    "P-0145":"Сестра деда · имя под вопросом", "P-0146":"Двоюродная сестра Галины",
+    "P-0145":"Сестра Алексея Мязина", "P-0146":"Двоюродная сестра Галины",
     "P-0156":"Брат Лаврентия",
     "P-0153":"Сестра Лаврентия",
     "P-0154":"Сестра Лаврентия",
@@ -99,6 +95,7 @@
   // A find can appear in several records. Its own link opens the first one, with the paper unfolded.
   const finds = new Map([
     ["forge", {ids:["P-0017","P-0015","shikhan-forge"], title:"Кузница Андрея", create:() => window.FamilyForge.create()}],
+    ["school", {ids:["P-0011"], title:"Школьный проект об английском чае", create:() => window.FamilySchoolPrint.create()}],
   ]);
   const irinaButton = document.getElementById("locate-irina");
   const sectionSelect = document.getElementById("irina-sections");
@@ -300,12 +297,17 @@
       row.bottom = Math.max(row.bottom, box.bottom);
       rows.set(box.row, row);
     }
-    const obstacles = [...boxes.values()];
-    for (const print of cards.querySelectorAll(".tree-print")) {
-      if (!print.offsetWidth) continue;
-      obstacles.push({left: print.offsetLeft, top: print.offsetTop,
-        right: print.offsetLeft + print.offsetWidth, bottom: print.offsetTop + print.offsetHeight});
+    // The story controls share the board coordinate system with the family pins.
+    const storyBoxes = [];
+    for (const pin of cards.querySelectorAll(".tree-story-pin[data-owner]")) {
+      if (!pin.offsetWidth || getComputedStyle(pin).visibility === "hidden") continue;
+      const rect = pin.getBoundingClientRect();
+      storyBoxes.push({
+        left:(rect.left - bounds.left) / scale, right:(rect.right - bounds.left) / scale,
+        top:(rect.top - bounds.top) / scale, bottom:(rect.bottom - bounds.top) / scale
+      });
     }
+    const obstacles = [...boxes.values(), ...storyBoxes];
     const knot = document.getElementById("family-knot");
     knot.hidden = true;
     const orderedRows = [...rows.keys()].sort((a,b) => a-b);
@@ -482,12 +484,16 @@
       }
     }
     if (state.highlighted.size) highlight(state.highlighted);
-    wordThreads?.index(boxes);
+    wordThreads?.index(boxes, storyBoxes);
   }
 
   function requestThreads() {
     if (!drawRequest) drawRequest = requestAnimationFrame(drawThreads);
   }
+  window.addEventListener("family:story-layout", () => {
+    if (state.materials) positionQuestions();
+    requestThreads();
+  });
   function overlap(a, b, margin = 0) {
     return Math.max(0, Math.min(a.right, b.right + margin) - Math.max(a.left, b.left - margin)) *
       Math.max(0, Math.min(a.bottom, b.bottom + margin) - Math.max(a.top, b.top - margin));
@@ -495,7 +501,7 @@
   function positionQuestions() {
     const scale = canvas.getBoundingClientRect().width / state.worldWidth;
     const occupied = [...renderedNodes.values()].filter(card => !card.dataset.attachedTo && !card.hidden);
-    occupied.push(...cards.querySelectorAll(".district:not([hidden]), .source-slip, .tree-print"));
+    occupied.push(...cards.querySelectorAll(".district:not([hidden]), .tree-story-pin[data-owner]:not([hidden])"));
     const notes = [...renderedNodes.values()].filter(card => card.dataset.attachedTo);
     for (const note of notes) {
       if (note.hidden) continue;
@@ -659,16 +665,6 @@
       card.dataset.generation = place.generation;
       card.dataset.component = place.component;
     }
-    for (const [id, scene] of illustratedScenes) {
-      const owner = renderedNodes.get(id);
-      const print = scene.create({compact:true});
-      print.classList.add("tree-print");
-      print.dataset.owner = id;
-      print.style.left = (owner.offsetLeft + scene.dx) + "px";
-      print.style.top = (owner.offsetTop + scene.dy) + "px";
-      owner.after(print);
-    }
-    wordThreads?.tabs();
     const unplaced = treeBounds.components.find(component => !component.connectedToFamily);
     if (unplaced) addStrip("Родство с основной семьёй уточняется",unplaced.left,unplaced.top-48,"district");
     const documents = data.clues.filter(clue => !archived.has(clue.id) && clue.status !== "Open question");
@@ -733,7 +729,6 @@
   function highlight(ids) {
     state.highlighted = new Set(ids);
     for (const [id,card] of renderedNodes) card.classList.toggle("highlighted",state.highlighted.has(id));
-    cards.querySelectorAll(".source-slip,.word-source-tab").forEach(slip => slip.classList.toggle("active-slip",state.highlighted.has(slip.dataset.owner)));
     const familyView = state.highlighted.size === familyIds.length && familyIds.every(id=>state.highlighted.has(id));
     const gleams = document.getElementById("thread-tips");
     gleams.replaceChildren();
@@ -1021,13 +1016,11 @@
       if (!find.ids.includes(id)) continue;
       const sheet = find.create(id);
       sheet.dataset.discovery = key;
-      sheet.open = unfolded === key || key === "forge";
+      if (sheet.tagName === "DETAILS") sheet.open = unfolded === key || key === "forge";
       panelContent.append(sheet);
     }
     if (person) {
       if (identity && unfolded) panelContent.append(identity);
-      const scene = illustratedScenes.get(id);
-      if (scene) panelContent.append(scene.create());
       wordThreads?.memoriesFor(id,panelContent);
 
       const focus = button("Показать на доске", "panel-action", () => {
@@ -1052,8 +1045,10 @@
       entryList("Связанные люди", clue.people.filter(p => people.has(p)).map(p => [p, people.get(p).name, personRole(people.get(p))]));
     }
     openPanel(person ? person.name : clue.title, origin);
-    const unfolding = unfolded && panelContent.querySelector("details[open] > summary");
-    (unfolding || heading).focus({preventScroll:true});
+    const discovery = unfolded && panelContent.querySelector('[data-discovery="' + CSS.escape(unfolded) + '"]');
+    const control = discovery && discovery.querySelector("summary, button");
+    (control || heading).focus({preventScroll:true});
+    if (control) control.scrollIntoView({block:"nearest"});
   }
   function openDirectory(title) {
     delete panel.dataset.printBranch;
@@ -1356,21 +1351,26 @@
     history.replaceState({...previous,map,query:state.indexQuery,branch:state.branchTitle,
       scroll:panel.scrollTop, focus:document.activeElement?.dataset.entry || null},"");
   }
-  function navigate(id, opener) {
+  function navigate(id, opener, storyPerson) {
     const previous = routeId();
     animateNext = !isSheet(id);
-    if (id === previous) { openLocation(false); return; }
+    if (id === previous) {
+      if (storyPerson) history.replaceState({...history.state, storyPerson}, "");
+      openLocation(false, opener);
+      return;
+    }
     rememberScreen();
     const depth = isSheet(id) ? (history.state?.depth || 0)+1 : 0;
-    history.pushState({depth, previous}, "", "#" + id);
+    history.pushState({depth, previous, storyPerson}, "", "#" + id);
     openLocation(false, opener);
   }
-  canvas.addEventListener("click", event => {
-    const door = event.target.closest(".woodcut-door");
-    if (!door || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    navigate(door.getAttribute("href").slice(1), door);
-  });
+  window.addEventListener("family:open-board-story", event => {
+    const {kind, person, key, trigger} = event.detail || {};
+    if (kind !== "find" && kind !== "school") return;
+    const storyKey = kind === "school" ? "school" : key;
+    const find = finds.get(storyKey);
+    if (find) navigate("find-" + storyKey, trigger, find.ids.includes(person) ? person : find.ids[0]);
+  }, {capture:true});
   function closeSheet() {
     if (closePending) return;
     closePending = true;
@@ -1402,7 +1402,7 @@
       else if (id === "anton") showBranches();
       else {
         const find = findByRoute(id);
-        const entry = find ? find.ids[0] : id;
+        const entry = find ? (find.ids.includes(saved.storyPerson) ? saved.storyPerson : find.ids[0]) : id;
         if (clues.has(entry) && !archived.has(entry) && !state.materials) setMaterials(true);
         if (!origin && renderedNodes.has(entry)) locate([entry]);
         showEntry(entry, find && id.slice(5), origin);
