@@ -335,147 +335,138 @@ dialog.tree-story-menu::backdrop { background: rgb(25 20 32 / .61); }
 .philosophy-card:focus-visible { outline: 3px solid #244797; outline-offset: 2px; }
 
 dialog.philosophy-reader {
-  --night: #22283f;
-  --leaf: #ffedcc;
+  --ink: #211b21;
+  --paper: #f8dfae;
+  --scarlet: #b62a12;
+  --blue: #172f64;
+  box-sizing: border-box;
   position: fixed;
   inset: 0;
-  box-sizing: border-box;
-  inline-size: min(62rem, calc(100vw - 2rem));
-  block-size: fit-content;
+  inline-size: min(63rem, calc(100vw - 2rem), calc(150dvh - 18rem));
   max-inline-size: none;
-  max-block-size: calc(100dvh - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 1.5rem);
   margin: auto;
   padding: 0;
   overflow: auto;
-  border: 2px solid var(--night);
+  overscroll-behavior: contain;
+  border: 2px solid var(--ink);
   border-radius: 0;
-  background: var(--leaf);
-  color: var(--night);
-  box-shadow: 6px 6px 0 #a53c2b;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px var(--scarlet), 8px 8px var(--ink);
 }
-dialog.philosophy-reader::backdrop { background: rgb(17 20 37 / .78); }
+dialog.philosophy-reader::backdrop { background: rgb(15 18 29 / .84); }
 .philosophy-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: .32rem .55rem .32rem 1rem;
-  background: var(--night);
-  color: var(--leaf);
-  font: 700 .87rem/1.25 var(--mono, monospace);
+  padding-inline: clamp(.8rem, 2.6vw, 1.55rem) .45rem;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.philosophy-byline {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  font: 850 .85rem/1.1 var(--sans, sans-serif);
+}
+.philosophy-byline b {
+  color: var(--scarlet);
+  font: 800 .85rem/1.1 var(--mono, monospace);
 }
 .philosophy-head .philosophy-close {
-  min-block-size: 44px;
-  padding: 0 .6rem;
-  color: inherit;
-  border: 1px solid currentColor;
-  border-radius: 0;
+  min-block-size: 40px;
+  padding: 0 .55rem;
+  border: 0;
   background: transparent;
-  font: 700 .86rem/1.1 var(--sans, system-ui);
+  color: inherit;
+  font: 650 .78rem/1 var(--sans, sans-serif);
   cursor: pointer;
 }
-.philosophy-spread { display: grid; grid-template-columns: 1.32fr 1fr; }
-.philosophy-spread .philosophy-plate {
-  position: relative;
+.philosophy-plate {
   display: block;
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 3 / 2;
   margin: 0;
+  padding: 0;
+  overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: var(--night);
-  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.philosophy-plate img {
+.philosophy-plate:active { cursor: grabbing; }
+.philosophy-art, .philosophy-art img, .philosophy-art canvas {
+  position: absolute;
+  inset: 0;
   display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  max-block-size: 59vh;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
 }
+.philosophy-art img { object-fit: fill; }
+.philosophy-art canvas[hidden] { display: none; }
+.philosophy-plate[data-side="back"] .philosophy-front { visibility: hidden; }
 .philosophy-turn {
   position: absolute;
-  inset: auto .65rem .65rem auto;
-  padding: .55rem .72rem;
-  background: var(--leaf);
-  color: var(--night);
-  box-shadow: 2px 2px 0 var(--night);
-  font: 750 .9rem/1 var(--sans, system-ui);
+  right: clamp(2.8rem, 6%, 4.2rem);
+  bottom: clamp(.35rem, 1.4vw, .85rem);
+  padding: .32em .55em .36em;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px var(--ink);
+  pointer-events: none;
+  font: 800 clamp(.73rem, 1.15vw, .9rem)/1 var(--sans, sans-serif);
+  transform: rotate(-2deg);
 }
+.philosophy-turn::after { content: " ↖"; }
+.philosophy-plate[data-side="back"] .philosophy-turn { left: .7rem; right: auto; transform: rotate(1deg); }
+.philosophy-plate[data-side="back"] .philosophy-turn::after { content: " ↘"; }
+.philosophy-plate[data-turning] .philosophy-turn { visibility: hidden; }
 .philosophy-leaf {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.45rem, 4vw, 3.1rem);
-  border-inline-start: .45rem double #b79071;
-  background: linear-gradient(95deg, #dbc49c, var(--leaf) 10%, #f7ddad);
+  display: grid;
+  grid-template-columns: minmax(10rem, .78fr) 1.6fr;
+  align-items: center;
+  gap: clamp(.9rem, 2vw, 1.75rem);
+  min-block-size: 5.8rem;
+  padding: clamp(.8rem, 2vw, 1.25rem) clamp(1rem, 2.6vw, 1.55rem);
+  border-top: 3px solid var(--ink);
 }
 .philosophy-leaf h2 {
-  margin: 0 0 .5em;
-  color: #a33a28;
-  font: 900 clamp(2.5rem, 4.8vw, 4.6rem)/.94 var(--print-display, system-ui);
-  letter-spacing: -.045em;
-}
-.philosophy-passage {
-  min-block-size: 7.25em;
   margin: 0;
-  font: 500 clamp(1.1rem, 1.8vw, 1.45rem)/1.45 var(--serif, Georgia, serif);
+  color: var(--scarlet);
+  font: 950 italic clamp(2.7rem, 5vw, 4.75rem)/.83 var(--print-display, sans-serif);
+  letter-spacing: -.065em;
+  text-transform: uppercase;
+}
+.philosophy-spread[data-leaf="1"] .philosophy-leaf h2 { color: var(--blue); }
+.philosophy-passage {
+  margin: 0;
+  color: var(--ink);
+  font: 500 clamp(1rem, 1.45vw, 1.28rem)/1.35 var(--serif, Georgia, serif);
   text-wrap: pretty;
 }
-.philosophy-spread[data-leaf="1"] .philosophy-leaf { background: linear-gradient(95deg, #bea67f, #f4dab3 12%, #eacb98); }
-.philosophy-reader button:focus-visible { outline: 3px solid #f2b732; outline-offset: -4px; }
-@media (prefers-reduced-motion:no-preference) {
-  .philosophy-spread[data-leaf="1"] .philosophy-leaf { animation: philosophy-page .56s ease-out; transform-origin: left center; }
-  @keyframes philosophy-page {
-    from { transform: perspective(42rem) rotateY(-16deg); filter: brightness(.76); }
-    to { transform: none; filter: none; }
-  }
-}
+.philosophy-reader button:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
 @media (max-width:650px) {
-  dialog.philosophy-reader { inline-size: calc(100vw - 1rem); max-block-size: calc(100dvh - 1.5rem); }
-  .philosophy-spread { grid-template-columns: 1fr; }
-  .philosophy-plate img { max-block-size: 37dvh; }
-  .philosophy-leaf { padding: 1.2rem 1.25rem 1.45rem; border-inline-start-width: .28rem; }
-  .philosophy-passage { min-block-size: 0; }
+  dialog.philosophy-reader { inline-size: calc(100vw - 1rem); }
+  .philosophy-head .philosophy-close { min-block-size: 44px; }
+  .philosophy-leaf { display: block; min-block-size: 9.6rem; padding: .95rem .95rem 1.15rem; }
+  .philosophy-leaf h2 { font-size: clamp(2rem, 9.5vw, 3rem); margin-bottom: .6rem; }
 }
-
-.philosophy-spread .philosophy-plate { display: grid; align-content: center; justify-items: center; }
-.philosophy-plate .philosophy-art {
-  display: inline-grid; position: relative; max-width: 100%; overflow: hidden; isolation: isolate;
-}
-.philosophy-art img { width: auto; height: auto; max-width: 100%; }
-.philosophy-eyelids, .philosophy-voice {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden;
-}
-.philosophy-eyelids {
-  inset-inline-start: 52%; width: 48%;
-  mask-image: linear-gradient(to right, transparent, black 28%);
-}
-.philosophy-eyelids::before, .philosophy-eyelids::after {
-  content: ""; position: absolute; left: -15%; width: 130%; height: 70%; background: #171b3b;
-}
-.philosophy-eyelids::before { top: -6%; border-radius: 0 0 50% 40%; transform: translateY(-100%); }
-.philosophy-eyelids::after { bottom: -12%; border-radius: 45% 55% 0 0; transform: translateY(100%); }
-.philosophy-voice {
-  opacity: 0; color: #fff0c4; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round;
-  filter: drop-shadow(1px 1px 1px #542724);
-}
-.philosophy-spread[data-leaf="1"] .philosophy-voice { opacity: .85; }
-@media (prefers-reduced-motion:no-preference) {
-  .philosophy-spread[data-leaf="1"] .philosophy-eyelids::before {
-    animation: philosophy-lid-top 1.15s ease-in-out;
-  }
-  .philosophy-spread[data-leaf="1"] .philosophy-eyelids::after {
-    animation: philosophy-lid-bottom 1.15s ease-in-out;
-  }
-  .philosophy-spread[data-leaf="1"] .philosophy-voice { animation: philosophy-reading 1.55s ease-out both; }
-  .philosophy-spread[data-leaf="1"] .philosophy-passage { animation: philosophy-last-lines 1s ease-out; }
-  @keyframes philosophy-lid-top { 38%, 60% { transform: translateY(0); } }
-  @keyframes philosophy-lid-bottom { 38%, 60% { transform: translateY(0); } }
-  @keyframes philosophy-reading {
-    0%, 15% { clip-path: inset(0 71% 0 0); opacity: 0; }
-    30% { opacity: 1; }
-    100% { clip-path: inset(0 0 0 0); opacity: .85; }
-  }
-  @keyframes philosophy-last-lines { 0%, 32% { opacity: 0; } to { opacity: 1; } }
+@media (orientation:landscape) and (max-height:520px) {
+  dialog.philosophy-reader { inline-size: min(100vw - 1rem, 61rem); }
+  .philosophy-spread { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .philosophy-leaf { display: flex; flex-direction: column; justify-content: center; align-items: start; border-top: 0; border-left: 2px solid var(--ink); }
+  .philosophy-leaf h2 { font-size: 2.3rem; }
 }
