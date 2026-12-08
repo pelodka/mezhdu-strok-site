@@ -9,10 +9,8 @@
   const paper = "#f1d9ab";
   const knot = [156, 144];
   const stops = [
-    { city: "Тула", x: 320, y: 58, memory: "Галина собрала постель и кастрюли. Они с маленьким Антоном ехали к Володе." },
-    { city: "Москва", x: 378, y: 144, memory: "Из Тулы добрались в московский аэропорт. Дальше Галина с Антоном и тюками летела до Красноярска." },
-    { city: "Красноярск", x: 280, y: 232, memory: "В аэропорту их никто не встретил. Галина перевезла вещи на вокзал и села с Антоном в электричку." },
-    { city: "Ачинск", x: 348, y: 327, memory: "Приехали глубокой ночью. От вокзала взяли такси до дома дедушки Александра." }
+    {city: "Ачинск", label: "Отъезд", x: 294, y: 87, memory: "Галина и маленький Антон жили у отца Володи. Володя приезжал по выходным. Когда Галина сказала, что уезжает в Тулу, он решил ехать с ними."},
+    {city: "Тула", label: "Домой", x: 373, y: 302, memory: "Домой вернулись втроём. Семья поселилась в квартире, на которую обменяли воркутинскую. Галина пошла работать в исследовательскую лабораторию политехнического института."}
   ];
   const asset = document.currentScript?.src;
   const coverURL = asset ? new URL("galina-parcel.webp", asset).href : "board-assets/galina-parcel.webp";
@@ -74,10 +72,11 @@
     [-76, -15, -21, 9, 5, 0], [32, -8, 4, 26, -9, 17],
     [-13, 7, 0, -2, 12, 6], [39, 24, 36, 49, 67, 61]
   ].map(values => values.map((n, i) => n + knot[i % 2])));
-  const released = sampleCord([243, -12], [
-    [251, 11, 267, 58, 320, 58], [397, 59, 346, 132, 378, 144],
-    [463, 177, 268, 172, 280, 232], [280, 282, 438, 258, 405, 301],
-    [390, 318, 371, 323, 348, 327], [298, 338, 306, 418, 253, 440]
+  const [departure, arrival] = stops;
+  const released = sampleCord([departure.x, departure.y], [
+    [departure.x - 55, 121, 439, 143, 403, 192],
+    [375, 228, 281, 215, 307, 258],
+    [318, 277, 358, 283, arrival.x, arrival.y]
   ]);
 
   function coarsePaper() {
@@ -100,7 +99,7 @@
     held.get(container)?.();
     const root = element("section", "gl-luggage");
     root.lang = "ru";
-    root.setAttribute("aria-label", "С постелью и кастрюлями");
+    root.setAttribute("aria-label", scene.title);
     const plate = element("div", "gl-plate");
     const canvas = element("canvas", "gl-print");
     canvas.setAttribute("aria-hidden", "true");
@@ -111,33 +110,37 @@
       image.src = scene.photo;
       image.alt = "Альбомный портрет Елизаветы Лаврентьевны";
       image.decoding = "async";
-      portrait.append(image, element("figcaption", "gl-portrait-credit", "Елизавета Лаврентьевна Мязина, бабушка Антона."));
+      portrait.append(image, element("figcaption", "gl-portrait-credit", scene.credit));
     }
     const opener = action("gl-untie");
-    opener.setAttribute("aria-label", "Развязать узел и открыть маршрут переезда");
+    opener.setAttribute("aria-label", "Развязать узел и открыть путь из Ачинска домой в Тулу");
     opener.setAttribute("aria-expanded", "false");
-    const cue = element("span", "gl-cue", "Ачинск");
+    const cue = element("span", "gl-cue");
+    cue.append(element("span", "", "Из Ачинска"), element("strong", "", "в Тулу"));
     const instruction = element("span", "gl-gesture", "Развязать узел ↗");
     opener.append(cue, instruction);
     const controls = element("div", "gl-stops");
     controls.setAttribute("role", "group");
-    controls.setAttribute("aria-label", "Остановки в пути");
+    controls.setAttribute("aria-label", "Из Ачинска в Тулу");
     const info = element("div", "gl-info");
-    const heading = element("strong", "gl-memory-city");
-    const detail = element("span", "gl-memory-text");
     const memory = element("p", "gl-memory");
     memory.setAttribute("aria-live", "polite");
     memory.setAttribute("aria-atomic", "true");
-    memory.append(heading, document.createTextNode(" "), detail);
+    for (const stop of stops) {
+      const line = element("span", "gl-memory-line");
+      line.append(element("strong", "gl-memory-city", stop.city + ". "), element("span", "gl-memory-text", stop.memory));
+      memory.append(line);
+    }
     const replay = action("gl-replay", "↶  Снова завязать");
     info.append(memory, replay);
 
     let active = 0;
     const buttons = stops.map((stop, i) => {
-      const button = action("gl-stop", stop.city);
+      const button = action("gl-stop");
+      button.append(element("small", "", stop.label), element("span", "", stop.city));
       button.style.left = (stop.x / width * 100) + "%";
       button.style.top = (stop.y / height * 100) + "%";
-      button.style.setProperty("--gl-angle", [-5, 4, -4, 3][i] + "deg");
+      button.style.setProperty("--gl-angle", (i ? 3 : -5) + "deg");
       button.addEventListener("click", () => select(i));
       button.addEventListener("keydown", e => {
         const index = {ArrowRight:i + 1, ArrowDown:i + 1, ArrowLeft:i - 1, ArrowUp:i - 1, Home:0, End:stops.length - 1}[e.key];
@@ -145,7 +148,7 @@
         e.preventDefault();
         const next = (index + stops.length) % stops.length;
         select(next);
-        buttons[next].focus();
+        buttons[next].focus({preventScroll:true});
       });
       controls.append(button);
       return button;
@@ -153,8 +156,7 @@
     function select(index) {
       active = index;
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-      heading.textContent = stops[index].city + ".";
-      detail.textContent = stops[index].memory;
+      [...memory.children].forEach((line, i) => line.setAttribute("aria-hidden", String(i !== index)));
     }
     plate.append(canvas, portrait, controls, opener);
     root.append(plate, info);
@@ -268,7 +270,7 @@
       const path = new Path2D();
       for (let i = 0; i < bound.length; i++) {
         const u = i / (bound.length - 1);
-        const f = ease((t - .06 - (1 - u) * .19) / .66);
+        const f = ease((t - .06 - u * .19) / .66);
         const wave = Math.sin(f * Math.PI) * Math.sin(u * Math.PI);
         const x = bound[i][0] + (released[i][0] - bound[i][0]) * f + Math.sin(5 * u - 3 * t) * 62 * wave;
         const y = bound[i][1] + (released[i][1] - bound[i][1]) * f - 67 * wave;
@@ -278,7 +280,19 @@
       ctx.strokeStyle = ink; ctx.lineWidth = 9 - 2 * t; ctx.stroke(path);
       ctx.strokeStyle = "#34789a"; ctx.lineWidth = 4 - t; ctx.stroke(path);
       ctx.strokeStyle = paper; ctx.lineWidth = 1.5; ctx.setLineDash([2, 6]);
-      ctx.stroke(path); ctx.restore();
+      ctx.stroke(path);
+      if (t > .8) {
+        const i = Math.floor(released.length * .52);
+        const [x, y] = released[i];
+        const [nextX, nextY] = released[i + 1];
+        ctx.translate(x, y); ctx.rotate(Math.atan2(nextY - y, nextX - x));
+        ctx.globalAlpha = ease((t - .8) / .2);
+        ctx.beginPath();
+        ctx.moveTo(-6, -7); ctx.lineTo(3, 0); ctx.lineTo(-6, 7);
+        ctx.setLineDash([]); ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = paper; ctx.lineWidth = 2.5; ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function draw() {
@@ -301,8 +315,8 @@
     function layers(ready) {
       controls.hidden = !ready;
       portrait.hidden = !ready || !scene.photo;
-      info.hidden = !ready;
       opener.hidden = ready;
+      replay.inert = !ready;
       root.classList.toggle("gl-revealed", ready);
     }
     layers(false);

@@ -7,7 +7,7 @@
 
   const prints = {wedding: "board-assets/galina-monday.webp", letters: "board-assets/galina-airmail.webp", suitcases: "board-assets/galina-parcel.webp"};
   const players = {wedding: window.GalinaWedding, letters: window.GalinaLetters, suitcases: window.GalinaLuggage};
-  const labels = {wedding: "ЗАГС", letters: "Письма", suitcases: "Дорога"};
+  const labels = {wedding: "ЗАГС", letters: "Письма", suitcases: "Домой в Тулу"};
   let unmountCard;
   let unmountSpread;
   const owners = new Set(scenes.flatMap(scene => scene.people || []));
@@ -216,11 +216,12 @@
     picture.setAttribute("aria-label", scene.caption || scene.testimony ? "Открыть воспоминание — " + scene.title : "Открыть фотографию крупнее");
     picture.setAttribute("aria-expanded", "false");
     caption.textContent = scene.credit || "";
+    caption.hidden = scene.id === "suitcases"; // This plate captions the portrait when the parcel opens.
     date.textContent = scene.date || "";
     date.hidden = !scene.date;
     title.textContent = scene.title;
     story.replaceChildren();
-    if (scene.caption) story.append(el("p", "", scene.caption));
+    for (const paragraph of scene.caption?.split("\n\n") || []) story.append(el("p", "", paragraph));
     for (const para of String(scene.testimony || "").split(/\n+/).filter(Boolean)) {
       story.append(el("p", "ga-quote", para));
     }

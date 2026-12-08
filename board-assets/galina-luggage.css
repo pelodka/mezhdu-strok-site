@@ -13,6 +13,7 @@
 }
 .gl-luggage *, .gl-luggage *::before, .gl-luggage *::after { box-sizing: border-box; }
 .gl-luggage [hidden] { display: none !important; }
+.ga-dialog[data-chapter="suitcases"] .ga-spread { grid-auto-rows: max-content; }
 .gl-luggage .gl-plate {
   display: block;
   position: relative;
@@ -59,13 +60,15 @@
   left: 51.4%;
   top: 40.9%;
   color: #2a1e28;
-  font: 900 clamp(8px, 2.9cqi, 24px)/.97 "Arial Narrow", "DejaVu Sans Condensed", system-ui, sans-serif;
+  font: 750 clamp(7px, 2.15cqi, 18px)/1.02 "Arial Narrow", "DejaVu Sans Condensed", system-ui, sans-serif;
   font-stretch: condensed;
   letter-spacing: -.06em;
   text-align: center;
   transform: translate(-50%, -50%) rotate(17deg) scaleX(.88);
   pointer-events: none;
 }
+.gl-luggage .gl-cue > * { display: block; white-space: nowrap; }
+.gl-luggage .gl-cue strong { font-weight: 900; font-size: 1.24em; }
 .gl-luggage .gl-gesture {
   position: absolute;
   right: 2.8%; bottom: 6%;
@@ -135,9 +138,9 @@
 .gl-luggage .gl-stops { position: absolute; inset: 0; pointer-events: none; }
 .gl-luggage .gl-stop {
   position: absolute;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
+  display: inline-grid;
+  align-content: center;
+  min-height: 40px;
   max-width: 51%;
   border: 0;
   margin: 0;
@@ -157,9 +160,8 @@
   pointer-events: auto;
   animation: gl-ticket .42s cubic-bezier(.2,.65,.3,1) backwards;
 }
-.gl-luggage .gl-stop:nth-child(2) { animation-delay: .04s; }
-.gl-luggage .gl-stop:nth-child(3) { animation-delay: .08s; }
-.gl-luggage .gl-stop:nth-child(4) { animation-delay: .12s; }
+.gl-luggage .gl-stop small { font: 700 clamp(9px, 1.8cqi, 12px)/1.25 var(--mono, monospace); text-transform: uppercase; letter-spacing: .04em; }
+.gl-luggage .gl-stop:nth-child(2) { animation-delay: .09s; }
 .gl-luggage .gl-stop::before {
   content: "";
   width: .30em; height: .30em;
@@ -189,12 +191,16 @@
   color: var(--gl-ink);
 }
 .gl-luggage .gl-memory {
+  display: grid;
   flex: 1 1 15em;
   margin: 0;
   color: inherit;
   font: 500 clamp(13px, 3cqi, 18px)/1.35 Georgia, serif;
   text-wrap: pretty;
 }
+.gl-luggage .gl-memory-line { grid-area: 1 / 1; align-self: start; }
+.gl-luggage .gl-memory-line[aria-hidden="true"] { visibility: hidden; }
+.gl-luggage .gl-replay[inert] { visibility: hidden; }
 .gl-luggage .gl-memory-city { color: #8c261c; font-weight: 750; }
 .gl-luggage .gl-replay {
   display: inline-block;

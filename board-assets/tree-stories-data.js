@@ -37,7 +37,7 @@
     letters: {title: "Письма в Ижевск", owner: "P-0005", image: "board-assets/galina-airmail.webp"},
     "three-brothers": {tab: "Три брата", title: "Три брата в Ачинске", owner: "P-0006"},
     vorkuta: {title: "Антон родился в Воркуте", owner: "P-0001"},
-    suitcases: {title: "В Ачинск с постелью и кастрюлями", owner: "P-0005", image: "board-assets/galina-parcel.webp"},
+    suitcases: {tab: "Домой в Тулу", title: "Из Ачинска домой в Тулу", owner: "P-0005", image: "board-assets/galina-parcel.webp"},
     tula: {title: "В Туле её звали «тётя Марьясова»", owner: "P-0005"}
   };
   for (const scene of window.GALINA_SCENES) {
